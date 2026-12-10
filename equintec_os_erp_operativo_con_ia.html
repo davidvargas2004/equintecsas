@@ -1,0 +1,3254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>equintec — ERP Operativo con IA</title>
+  <style>
+    :root {
+      --eq-lime: #A6CE39;
+      --eq-lime-hover: #8FB52E;
+      --eq-lime-soft: #F2F8E4;
+      --eq-charcoal: #222222;
+      --eq-dark: #1C1E1B;
+      --eq-bg: #F5F7F2;
+      --eq-card: #FFFFFF;
+      --eq-border: #E2E8D8;
+      --eq-muted: #646B5E;
+      --eq-red: #DC2626;
+      --eq-red-soft: #FEF2F2;
+      --eq-amber: #D97706;
+      --eq-amber-soft: #FFFBEB;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(28, 30, 27, 0.06);
+      --shadow-md: 0 8px 24px rgba(28, 30, 27, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+      background-color: var(--eq-bg);
+      color: var(--eq-charcoal);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    code, pre, .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* Layout Principal */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 272px;
+      background-color: var(--eq-dark);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      border-right: 1px solid rgba(255,255,255,0.08);
+      transition: transform 0.25s ease;
+      z-index: 40;
+    }
+
+    .sidebar-brand {
+      height: 76px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      background: #151714;
+    }
+
+    .brand-logo {
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    .brand-wordmark {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      line-height: 1;
+      display: flex;
+      align-items: baseline;
+    }
+
+    .brand-wordmark .e-lime {
+      color: var(--eq-lime);
+      font-weight: 800;
+    }
+
+    .brand-wordmark .reg {
+      font-size: 10px;
+      color: rgba(255,255,255,0.5);
+      margin-left: 2px;
+    }
+
+    .brand-slogan {
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 4px;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-slogan .lime { color: var(--eq-lime); }
+    .brand-slogan .white { color: rgba(255,255,255,0.82); }
+
+    .sidebar-nav {
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-section-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: rgba(255,255,255,0.42);
+      padding: 10px 12px 4px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      color: rgba(255,255,255,0.78);
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255,255,255,0.08);
+      color: #FFFFFF;
+    }
+
+    .nav-btn.active {
+      background: var(--eq-lime);
+      color: var(--eq-dark);
+      font-weight: 700;
+    }
+
+    .nav-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.16);
+      color: #FFFFFF;
+    }
+
+    .nav-btn.active .nav-badge {
+      background: rgba(28,30,27,0.18);
+      color: var(--eq-dark);
+    }
+
+    .nav-badge.danger {
+      background: var(--eq-red);
+      color: #FFFFFF;
+    }
+
+    .role-notice-box {
+      margin: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(166, 206, 57, 0.12);
+      border: 1px solid rgba(166, 206, 57, 0.35);
+      font-size: 11.5px;
+      color: rgba(255,255,255,0.86);
+    }
+
+    .role-notice-box strong {
+      color: var(--eq-lime);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .sidebar-footer {
+      padding: 16px 18px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      background: #151714;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--eq-lime);
+      color: var(--eq-dark);
+      font-weight: 800;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer-info .company {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .sidebar-footer-info .nit {
+      font-size: 11px;
+      color: rgba(255,255,255,0.5);
+    }
+
+    /* Main Content Area */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Top Header */
+    .topbar {
+      min-height: 70px;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--eq-border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .menu-toggle-btn {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      background: var(--eq-bg);
+      border: 1px solid var(--eq-border);
+      align-items: center;
+      justify-content: center;
+      color: var(--eq-charcoal);
+    }
+
+    .page-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--eq-charcoal);
+      line-height: 1.2;
+    }
+
+    .page-subtitle {
+      font-size: 12px;
+      color: var(--eq-muted);
+      margin-top: 2px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .role-selector-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--eq-lime-soft);
+      border: 1px solid var(--eq-lime);
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+    }
+
+    .role-selector-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--eq-charcoal);
+      white-space: nowrap;
+    }
+
+    .role-select {
+      background: #FFFFFF;
+      border: 1px solid var(--eq-border);
+      border-radius: var(--radius-sm);
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--eq-charcoal);
+      outline: none;
+    }
+
+    /* Main Content Padding */
+    .content-area {
+      padding: 24px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--eq-lime);
+      color: var(--eq-dark);
+    }
+    .btn-primary:hover { background: var(--eq-lime-hover); }
+
+    .btn-dark {
+      background: var(--eq-charcoal);
+      color: #FFFFFF;
+    }
+    .btn-dark:hover { background: #000000; }
+
+    .btn-outline {
+      background: #FFFFFF;
+      color: var(--eq-charcoal);
+      border: 1px solid var(--eq-border);
+    }
+    .btn-outline:hover { background: var(--eq-bg); }
+
+    .btn-amber {
+      background: var(--eq-amber-soft);
+      color: #92400E;
+      border: 1px solid #FCD34D;
+    }
+    .btn-amber:hover { background: #FEF3C7; }
+
+    .btn-danger {
+      background: var(--eq-red);
+      color: #FFFFFF;
+    }
+    .btn-danger:hover { background: #B91C1C; }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--eq-card);
+      border: 1px solid var(--eq-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--eq-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-body {
+      padding: 20px;
+    }
+
+    .stack-lg { display: flex; flex-direction: column; gap: 20px; }
+    .stack-md { display: flex; flex-direction: column; gap: 14px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: #FFFFFF;
+      border: 1px solid var(--eq-border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--eq-muted);
+    }
+
+    .kpi-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--eq-lime-soft);
+      color: var(--eq-charcoal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .kpi-icon.danger {
+      background: var(--eq-red-soft);
+      color: var(--eq-red);
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--eq-charcoal);
+      line-height: 1.15;
+    }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--eq-muted);
+      margin-top: 5px;
+    }
+
+    .grid-2-1 {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    /* Badges & Pills */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-dark { background: var(--eq-charcoal); color: #FFFFFF; }
+    .badge-lime { background: var(--eq-lime-soft); color: var(--eq-charcoal); border: 1px solid var(--eq-lime); }
+    .badge-red { background: var(--eq-red-soft); color: var(--eq-red); border: 1px solid #FECACA; }
+    .badge-amber { background: var(--eq-amber-soft); color: #92400E; border: 1px solid #FDE68A; }
+    .badge-gray { background: var(--eq-bg); color: var(--eq-muted); border: 1px solid var(--eq-border); }
+
+    /* Progress Bars */
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: var(--eq-bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--eq-border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+      background: var(--eq-lime);
+    }
+
+    .progress-fill.amber { background: var(--eq-amber); }
+    .progress-fill.red { background: var(--eq-red); }
+
+    /* Alert Banner */
+    .alert-banner {
+      background: #FFFFFF;
+      border: 1px solid var(--eq-border);
+      border-left: 5px solid var(--eq-lime);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .alert-count-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--eq-red);
+      color: #FFFFFF;
+    }
+
+    /* Timeline de 6 Etapas */
+    .stages-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+
+    .stage-box {
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--eq-border);
+      background: var(--eq-bg);
+      color: var(--eq-muted);
+      transition: all 0.15s ease;
+    }
+
+    .stage-box.done {
+      background: var(--eq-lime-soft);
+      border-color: var(--eq-lime);
+      color: var(--eq-charcoal);
+    }
+
+    .stage-box.current {
+      background: var(--eq-charcoal);
+      border-color: var(--eq-charcoal);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(34,34,34,0.18);
+    }
+
+    .stage-num {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      opacity: 0.8;
+    }
+
+    .stage-name {
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .stage-docs {
+      font-size: 10.5px;
+      margin-top: 6px;
+      opacity: 0.8;
+    }
+
+    .stage-detail-btn {
+      margin-top: 8px;
+      width: 100%;
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--eq-charcoal);
+      border: 1px solid rgba(34, 34, 34, 0.14);
+      transition: all 0.15s ease;
+    }
+
+    .stage-detail-btn:hover {
+      background: var(--eq-lime);
+      color: var(--eq-dark);
+      border-color: var(--eq-lime);
+    }
+
+    .stage-box.current .stage-detail-btn {
+      background: var(--eq-lime);
+      color: var(--eq-dark);
+      border-color: transparent;
+    }
+
+    .stage-box.current .stage-detail-btn:hover {
+      background: var(--eq-lime-hover);
+    }
+
+    .subtabs-wrap {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .subtab-btn {
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      background: #FFFFFF;
+      color: var(--eq-muted);
+      border: 1px solid var(--eq-border);
+      transition: all 0.15s ease;
+    }
+
+    .subtab-btn:hover {
+      border-color: var(--eq-lime);
+      color: var(--eq-charcoal);
+    }
+
+    .subtab-btn.active {
+      background: var(--eq-charcoal);
+      color: #FFFFFF;
+      border-color: var(--eq-charcoal);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+    }
+
+    thead th {
+      background: var(--eq-bg);
+      color: var(--eq-muted);
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--eq-border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 13px 16px;
+      border-bottom: 1px solid #EEF2E8;
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: #FAFBF8;
+    }
+
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+
+    /* Tabs */
+    .tabs-bar {
+      display: inline-flex;
+      background: #FFFFFF;
+      border: 1px solid var(--eq-border);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--eq-muted);
+    }
+
+    .tab-btn.active {
+      background: var(--eq-charcoal);
+      color: #FFFFFF;
+    }
+
+    /* Forms */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--eq-charcoal);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--eq-border);
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      color: var(--eq-charcoal);
+      background: #FFFFFF;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--eq-lime);
+      box-shadow: 0 0 0 3px rgba(166, 206, 57, 0.22);
+    }
+
+    /* WhatsApp Simulator */
+    .wa-layout {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 20px;
+    }
+
+    .wa-chat-card {
+      display: flex;
+      flex-direction: column;
+      height: 590px;
+    }
+
+    .wa-header {
+      background: var(--eq-dark);
+      color: #FFFFFF;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .wa-messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      background-color: #EFEAE2;
+      background-image: radial-gradient(#D5D8D0 1px, transparent 1px);
+      background-size: 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wa-bubble {
+      max-width: 84%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    .wa-bubble.bot {
+      align-self: flex-start;
+      background: #FFFFFF;
+      border-top-left-radius: 2px;
+    }
+
+    .wa-bubble.user {
+      align-self: flex-end;
+      background: #E2F4B8;
+      border: 1px solid rgba(166,206,57,0.5);
+      border-top-right-radius: 2px;
+    }
+
+    .wa-time {
+      font-size: 10px;
+      color: var(--eq-muted);
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    .wa-input-bar {
+      padding: 12px;
+      background: var(--eq-bg);
+      border-top: 1px solid var(--eq-border);
+      display: flex;
+      gap: 8px;
+    }
+
+    .json-viewer {
+      background: var(--eq-dark);
+      color: var(--eq-lime);
+      padding: 16px;
+      border-radius: var(--radius-md);
+      font-size: 11.5px;
+      overflow-x: auto;
+      line-height: 1.5;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .quick-prompt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--eq-border);
+      background: #FFFFFF;
+      transition: all 0.15s ease;
+    }
+
+    .quick-prompt-btn:hover {
+      border-color: var(--eq-lime);
+      background: var(--eq-lime-soft);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 22, 19, 0.62);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-header {
+      background: var(--eq-dark);
+      color: #FFFFFF;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 82px;
+      right: 20px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+      width: calc(100% - 40px);
+      pointer-events: none;
+    }
+
+    .toast-item {
+      pointer-events: auto;
+      background: var(--eq-lime);
+      color: var(--eq-dark);
+      padding: 12px 15px;
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      font-weight: 800;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border: 1px solid rgba(28,30,27,0.12);
+    }
+
+    .mobile-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 35;
+    }
+
+    .mobile-overlay.open {
+      display: block;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Responsive */
+    @media (max-width: 1120px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-2-1, .wa-layout { grid-template-columns: 1fr; }
+      .stages-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 860px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .menu-toggle-btn {
+        display: inline-flex;
+      }
+      .content-area { padding: 16px; }
+      .topbar { padding: 10px 16px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 540px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .stages-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- Overlay móvil -->
+    <div id="mobileOverlay" class="mobile-overlay" onclick="toggleSidebar()"></div>
+
+    <!-- Barra Lateral -->
+    <aside id="sidebar" class="sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <div class="brand-logo">
+            <div class="brand-wordmark">
+              <span class="e-lime">e</span><span>quint</span><span class="e-lime">e</span><span>c</span><span class="reg">®</span>
+            </div>
+            <div class="brand-slogan">
+              <span class="lime">Ingeniería</span> <span class="white">Personalizada</span>
+            </div>
+          </div>
+          <button onclick="toggleSidebar()" class="menu-toggle-btn" style="background:rgba(255,255,255,0.1);color:#fff;border:none;" aria-label="Cerrar menú">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav">
+          <div id="navLabelMgmt" class="nav-section-label">Gestión Operativa</div>
+
+          <button id="nav-dashboard" class="nav-btn active" onclick="switchModule('dashboard')">
+            <span class="nav-btn-left">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10"/></svg>
+              <span>Panel Ejecutivo</span>
+            </span>
+          </button>
+
+          <button id="nav-projects" class="nav-btn" onclick="switchModule('projects')">
+            <span class="nav-btn-left">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 12h6M9 16h4"/></svg>
+              <span>Proyectos y Procesos</span>
+            </span>
+          </button>
+
+          <button id="nav-stages" class="nav-btn hidden" onclick="switchModule('stages')">
+            <span class="nav-btn-left">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>
+              <span id="navStagesText">Portal de Etapa</span>
+            </span>
+            <span id="badgeStageQueue" class="nav-badge">0</span>
+          </button>
+
+          <button id="nav-inventory" class="nav-btn" onclick="switchModule('inventory')">
+            <span class="nav-btn-left">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg>
+              <span>Inventarios</span>
+            </span>
+            <span id="badgeLowStock" class="nav-badge danger hidden">0</span>
+          </button>
+
+          <button id="nav-assembly" class="nav-btn" onclick="switchModule('assembly')">
+            <span class="nav-btn-left">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 17v-2m3 2v-4m3 4v-6M5 21h14a2 2 0 002-2V7l-5-5H5a2 2 0 00-2 2v15a2 2 0 002 2z"/></svg>
+              <span>Notas de Ensamble</span>
+            </span>
+            <span class="nav-badge">3</span>
+          </button>
+
+          <button id="nav-accounting" class="nav-btn" onclick="switchModule('accounting')">
+            <span class="nav-btn-left">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+              <span>Apartado Contable</span>
+            </span>
+            <span id="badgeAccountingDue" class="nav-badge danger hidden">0</span>
+          </button>
+
+          <div id="navLabelAI" class="nav-section-label">Inteligencia Artificial</div>
+
+          <button id="nav-assistant" class="nav-btn" onclick="switchModule('assistant')">
+            <span class="nav-btn-left">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+              <span>Asistente IA Planta</span>
+            </span>
+            <span class="nav-badge" style="background:var(--eq-lime);color:#1C1E1B;">IA</span>
+          </button>
+        </nav>
+
+        <div id="roleNoticeBox" class="role-notice-box hidden">
+          <strong>Acceso Exclusivo por Etapa</strong>
+          Solo puedes ver, documentar y transferir los proyectos que se encuentran activos en tu etapa asignada.
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="avatar-circle">EQ</div>
+        <div class="sidebar-footer-info">
+          <div class="company">Equintec S.A.S.</div>
+          <div class="nit">NIT 830.139.195-7 · Bogotá</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <div class="main-wrapper">
+      <!-- Barra Superior -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle-btn" onclick="toggleSidebar()" aria-label="Abrir menú">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div>
+            <div id="headerTitle" class="page-title">Panel Ejecutivo</div>
+            <div id="headerSubtitle" class="page-subtitle">Control operativo, financiero y de planta en tiempo real</div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="role-selector-wrap">
+            <span class="role-selector-label">Vista / Rol Actual:</span>
+            <select id="roleSelector" class="role-select" onchange="changeRole(this.value)">
+              <option value="admin">Gerencia General (Acceso Total)</option>
+              <option value="accounting">Área Contable (Contadora)</option>
+              <option value="stage_0">Etapa 1: Diseño e Ingeniería</option>
+              <option value="stage_1">Etapa 2: Corte y Doblez</option>
+              <option value="stage_2">Etapa 3: Soldadura y Estructura</option>
+              <option value="stage_3">Etapa 4: Pintura y Acabados</option>
+              <option value="stage_4">Etapa 5: Montaje Industrial</option>
+              <option value="stage_5">Etapa 6: Pruebas y Entrega</option>
+            </select>
+          </div>
+        </div>
+      </header>
+
+      <!-- Área Dinámica -->
+      <main id="mainContent" class="content-area"></main>
+    </div>
+  </div>
+
+  <!-- Modal Universal -->
+  <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target === this) closeModal()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle" style="font-size:14.5px;font-weight:800;">Detalle</h3>
+        <button onclick="closeModal()" style="color:rgba(255,255,255,0.75);padding:4px;" aria-label="Cerrar">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Notificaciones Toast -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DATOS INICIALES Y ESTADO GLOBAL DEL ERP
+    // =========================================================================
+    const STAGES = [
+      'Diseño e Ingeniería',
+      'Corte y Doblez',
+      'Soldadura y Estructura',
+      'Pintura y Acabados',
+      'Montaje Industrial',
+      'Pruebas y Entrega'
+    ];
+
+    const STAGE_OWNERS = [
+      'Ing. Laura Gómez',
+      'Sup. Mauricio Díaz',
+      'Téc. Carlos Méndez',
+      'Téc. Jhonatan Rojas',
+      'Ing. Andrés Pardo',
+      'Ing. Camila Torres'
+    ];
+
+    const state = {
+      activeModule: 'dashboard',
+      currentRole: 'admin', // 'admin', 'accounting' o 'stage_0' .. 'stage_5'
+      inventoryTab: 'raw',  // 'raw' o 'tools'
+      selectedAssemblyId: 'PRJ-2026-01',
+      selectedAccountingId: 'PRJ-2026-01',
+      accountingFilter: 'all', // 'all', 'budgets', 'calendar', 'inventory', 'deadlines'
+      lastJson: null,
+
+      projects: [
+        {
+          id: 'PRJ-2026-01',
+          name: 'Cabina de Pintura Aeronáutica',
+          client: 'Avianca',
+          stageIndex: 2, // Soldadura y Estructura
+          daysToDelivery: 8,
+          contractValue: 95000000,
+          advancePaid: 38000000, // 40%
+          expectedAdvancePct: 70,
+          budget: 68000000,
+          laborCost: 16500000,
+          assemblyCode: 'NE-2026-001',
+          stageSchedule: [
+            { startDate: '2026-11-12', dueDate: '2026-11-18', expectedProcess: 'Modelado CAD 3D, planos de flujo laminar y aprobación de interventoría.', budgetAllocated: 8000000, spent: 7600000 },
+            { startDate: '2026-11-19', dueDate: '2026-11-26', expectedProcess: 'Corte láser y doblez de lámina CR calibre 16 y perfilería IPE.', budgetAllocated: 14000000, spent: 13500000 },
+            { startDate: '2026-11-27', dueDate: '2026-12-07', expectedProcess: 'Armado estructural, soldadura MIG y prueba de tintas penetrantes.', budgetAllocated: 18000000, spent: 15200000 },
+            { startDate: '2026-12-08', dueDate: '2026-12-10', expectedProcess: 'Preparación de superficie y recubrimiento electrostático industrial.', budgetAllocated: 10000000, spent: 0 },
+            { startDate: '2026-12-11', dueDate: '2026-12-13', expectedProcess: 'Montaje de motores extractores, ductería y tablero eléctrico en hangar.', budgetAllocated: 12000000, spent: 0 },
+            { startDate: '2026-12-14', dueDate: '2026-12-15', expectedProcess: 'Pruebas de presión, caudal, capacitación y acta de entrega final.', budgetAllocated: 6000000, spent: 0 }
+          ],
+          requiredInventory: [
+            { materialId: 'MP-01', requiredQty: 36 },
+            { materialId: 'MP-03', requiredQty: 4 },
+            { materialId: 'MP-04', requiredQty: 28 },
+            { materialId: 'MP-02', requiredQty: 14 },
+            { materialId: 'MP-05', requiredQty: 20 }
+          ],
+          complianceDeadlines: [
+            { id: 'DL-101', type: 'Licitación', title: 'Póliza de cumplimiento y estabilidad contrato Avianca', dueDate: '2026-11-15', amount: 2400000, status: 'Cumplido' },
+            { id: 'DL-102', type: 'Licencia', title: 'Certificación de emisiones y norma NFPA-33 cabina', dueDate: '2026-12-10', amount: 3800000, status: 'Próximo a vencer' },
+            { id: 'DL-103', type: 'Pago', title: 'Pago proveedor motores extractores 5HP (Saldo 50%)', dueDate: '2026-12-09', amount: 5700000, status: 'Pendiente' },
+            { id: 'DL-104', type: 'Pago', title: 'Cobro hito 2do adelanto cliente Avianca (30%)', dueDate: '2026-12-08', amount: 28500000, status: 'Próximo a vencer' }
+          ],
+          payments: [
+            { date: '2026-11-12', concept: 'Anticipo firma de contrato (40%)', amount: 38000000, ref: 'TRF-AV-8841' }
+          ],
+          stageLogs: {
+            0: [
+              { date: '2026-11-16 14:20', author: 'Ing. Laura Gómez', activity: 'Modelado CAD 3D de cabina presurizada y cálculo de flujo laminar.', result: 'Planos aprobados por interventoría Avianca sin observaciones.', docName: 'Planos_Cabina_Avianca_Rev3.pdf', docSize: '2.4 MB' }
+            ],
+            1: [
+              { date: '2026-11-25 16:45', author: 'Sup. Mauricio Díaz', activity: 'Corte láser y doblez de 32 láminas CR calibre 16 y perfiles IPE.', result: '100% de piezas conformadas y entregadas a zona de soldadura.', docName: 'Checklist_Corte_PRJ01.pdf', docSize: '840 KB' }
+            ],
+            2: [
+              { date: '2026-12-05 11:10', author: 'Téc. Carlos Méndez', activity: 'Armado y soldadura MIG del bastidor principal y soportes de extracción.', result: 'Avance 75%, pendiente prueba de tintas penetrantes.', docName: 'Evidencia_Soldadura_MIG.jpg', docSize: '1.1 MB' }
+            ]
+          }
+        },
+        {
+          id: 'PRJ-2026-02',
+          name: 'Horno Industrial de Secado',
+          client: 'C.I. Maxiflores',
+          stageIndex: 3, // Pintura y Acabados
+          daysToDelivery: 5,
+          contractValue: 64000000,
+          advancePaid: 32000000, // 50%
+          expectedAdvancePct: 75,
+          budget: 45000000,
+          laborCost: 12200000,
+          assemblyCode: 'NE-2026-002',
+          stageSchedule: [
+            { startDate: '2026-11-10', dueDate: '2026-11-15', expectedProcess: 'Cálculo térmico, diseño de cámara y selección de quemadores.', budgetAllocated: 5500000, spent: 5300000 },
+            { startDate: '2026-11-16', dueDate: '2026-11-22', expectedProcess: 'Corte de paneles aislantes y conformado de lámina.', budgetAllocated: 9500000, spent: 9200000 },
+            { startDate: '2026-11-23', dueDate: '2026-12-01', expectedProcess: 'Soldadura hermética de cámara térmica y puertas de acceso.', budgetAllocated: 11000000, spent: 10800000 },
+            { startDate: '2026-12-02', dueDate: '2026-12-07', expectedProcess: 'Aplicación y curado de pintura electrostática de alta temperatura.', budgetAllocated: 7000000, spent: 4900000 },
+            { startDate: '2026-12-08', dueDate: '2026-12-10', expectedProcess: 'Instalación en planta C.I. Maxiflores y conexión de gas/eléctrica.', budgetAllocated: 8000000, spent: 0 },
+            { startDate: '2026-12-11', dueDate: '2026-12-12', expectedProcess: 'Pruebas térmicas a 180°C y entrega con manual de operación.', budgetAllocated: 4000000, spent: 0 }
+          ],
+          requiredInventory: [
+            { materialId: 'MP-01', requiredQty: 22 },
+            { materialId: 'MP-02', requiredQty: 20 },
+            { materialId: 'MP-03', requiredQty: 2 },
+            { materialId: 'MP-05', requiredQty: 12 }
+          ],
+          complianceDeadlines: [
+            { id: 'DL-201', type: 'Licencia', title: 'Permiso de operación térmica y validación gas industrial', dueDate: '2026-12-09', amount: 1950000, status: 'Próximo a vencer' },
+            { id: 'DL-202', type: 'Pago', title: 'Pago nómina contratistas montaje en finca', dueDate: '2026-12-11', amount: 4200000, status: 'Pendiente' },
+            { id: 'DL-203', type: 'Licitación', title: 'Anexo garantía técnica 24 meses C.I. Maxiflores', dueDate: '2026-12-12', amount: 0, status: 'Pendiente' }
+          ],
+          payments: [
+            { date: '2026-11-10', concept: 'Anticipo inicial (30%)', amount: 19200000, ref: 'CONS-MX-402' },
+            { date: '2026-11-28', concept: 'Abono avance estructura (20%)', amount: 12800000, ref: 'CONS-MX-619' }
+          ],
+          stageLogs: {
+            0: [
+              { date: '2026-11-14 09:30', author: 'Ing. Laura Gómez', activity: 'Diseño térmico de cámara y distribución de ductería.', result: 'Validado para operación continua a 180°C.', docName: 'Memoria_Termica_Maxiflores.pdf', docSize: '1.8 MB' }
+            ],
+            1: [
+              { date: '2026-11-21 15:10', author: 'Sup. Mauricio Díaz', activity: 'Corte de lámina y conformado de paneles aislantes.', result: 'Material completo sin desperdicio fuera de rango.', docName: 'Orden_Corte_Horno.pdf', docSize: '620 KB' }
+            ],
+            2: [
+              { date: '2026-11-30 17:00', author: 'Téc. Carlos Méndez', activity: 'Soldadura hermética de cámara térmica y puertas.', result: 'Estructura liberada para recubrimiento.', docName: 'Acta_Soldadura_PRJ02.pdf', docSize: '910 KB' }
+            ],
+            3: [
+              { date: '2026-12-06 08:40', author: 'Téc. Jhonatan Rojas', activity: 'Aplicación de pintura electrostática de alta temperatura.', result: 'Primera capa curada; listo para inspección de espesor.', docName: 'Control_Espesor_Pintura.pdf', docSize: '540 KB' }
+            ]
+          }
+        },
+        {
+          id: 'PRJ-2026-03',
+          name: 'Cabina de Sandblasting Industrial',
+          client: 'Satena',
+          stageIndex: 0, // Diseño e Ingeniería
+          daysToDelivery: 22,
+          contractValue: 78000000,
+          advancePaid: 62400000, // 80% (Al día)
+          expectedAdvancePct: 70,
+          budget: 54000000,
+          laborCost: 6800000,
+          assemblyCode: 'NE-2026-003',
+          stageSchedule: [
+            { startDate: '2026-12-01', dueDate: '2026-12-09', expectedProcess: 'Levantamiento dimensional de tolva abrasiva y planos de colector.', budgetAllocated: 7000000, spent: 4200000 },
+            { startDate: '2026-12-10', dueDate: '2026-12-15', expectedProcess: 'Corte y doblez de lámina antiabrasiva y tolvas.', budgetAllocated: 11500000, spent: 0 },
+            { startDate: '2026-12-16', dueDate: '2026-12-20', expectedProcess: 'Soldadura reforzada de cámara de granallado.', budgetAllocated: 13500000, spent: 0 },
+            { startDate: '2026-12-21', dueDate: '2026-12-23', expectedProcess: 'Recubrimiento epóxico anticorrosivo interior y exterior.', budgetAllocated: 7000000, spent: 0 },
+            { startDate: '2026-12-24', dueDate: '2026-12-27', expectedProcess: 'Montaje de colector de polvo y sistema neumático en base Satena.', budgetAllocated: 10000000, spent: 0 },
+            { startDate: '2026-12-28', dueDate: '2026-12-29', expectedProcess: 'Pruebas de succión, seguridad industrial y entrega oficial.', budgetAllocated: 5000000, spent: 0 }
+          ],
+          requiredInventory: [
+            { materialId: 'MP-01', requiredQty: 26 },
+            { materialId: 'MP-04', requiredQty: 18 },
+            { materialId: 'MP-03', requiredQty: 3 },
+            { materialId: 'MP-05', requiredQty: 15 }
+          ],
+          complianceDeadlines: [
+            { id: 'DL-301', type: 'Licitación', title: 'Registro SECOP II y acta de inicio contrato estatal Satena', dueDate: '2026-11-30', amount: 0, status: 'Cumplido' },
+            { id: 'DL-302', type: 'Licencia', title: 'Aprobación plan SST y trabajo seguro en hangar Satena', dueDate: '2026-12-14', amount: 1100000, status: 'Pendiente' },
+            { id: 'DL-303', type: 'Pago', title: 'Compra anticipada lámina antiabrasiva y colector', dueDate: '2026-12-11', amount: 14800000, status: 'Próximo a vencer' }
+          ],
+          payments: [
+            { date: '2026-11-29', concept: 'Anticipo orden de compra estatal (80%)', amount: 62400000, ref: 'OC-SAT-2026' }
+          ],
+          stageLogs: {
+            0: [
+              { date: '2026-12-04 10:15', author: 'Ing. Laura Gómez', activity: 'Levantamiento dimensional de tolva abrasiva y colector de polvo.', result: 'Borrador de planos en revisión final con cliente.', docName: 'Borrador_Sandblasting_Satena.pdf', docSize: '3.1 MB' }
+            ]
+          }
+        }
+      ],
+
+      rawMaterials: [
+        { id: 'MP-01', code: 'LAM-CR16', name: 'Lámina CR Calibre 16', unit: 'Und', stock: 28, minStock: 15, unitCost: 345000 },
+        { id: 'MP-02', code: 'PIN-POL', name: 'Pintura Electrostática Polvo', unit: 'Gal', stock: 12, minStock: 15, unitCost: 185000 },
+        { id: 'MP-03', code: 'MOT-5HP', name: 'Motor Extractor 5HP', unit: 'Und', stock: 3, minStock: 4, unitCost: 2850000 },
+        { id: 'MP-04', code: 'PER-IPE', name: 'Perfil Estructural IPE', unit: 'Tramo 6m', stock: 34, minStock: 20, unitCost: 165000 },
+        { id: 'MP-05', code: 'TOR-INOX', name: 'Tornillería Inox (Kit x100)', unit: 'Kit', stock: 45, minStock: 20, unitCost: 48000 }
+      ],
+
+      tools: [
+        { id: 'HR-01', code: 'HER-PUL01', name: 'Pulidora DeWalt 7"', status: 'En Bodega', technician: null, projectId: null },
+        { id: 'HR-02', code: 'HER-MIG02', name: 'Equipo Soldadura MIG 250A', status: 'Prestada', technician: 'Carlos Méndez', projectId: 'PRJ-2026-01' },
+        { id: 'HR-03', code: 'HER-TAL03', name: 'Taladro Percutor Bosch', status: 'En Bodega', technician: null, projectId: null },
+        { id: 'HR-04', code: 'HER-COM04', name: 'Compresor Industrial', status: 'Prestada', technician: 'Jhonatan Rojas', projectId: 'PRJ-2026-02' }
+      ],
+
+      consumptions: [
+        { id: 'C-1', projectId: 'PRJ-2026-01', materialId: 'MP-01', qty: 32, unitCost: 345000, date: '2026-11-24' },
+        { id: 'C-2', projectId: 'PRJ-2026-01', materialId: 'MP-03', qty: 4, unitCost: 2850000, date: '2026-11-29' },
+        { id: 'C-3', projectId: 'PRJ-2026-01', materialId: 'MP-04', qty: 24, unitCost: 165000, date: '2026-12-03' },
+
+        { id: 'C-4', projectId: 'PRJ-2026-02', materialId: 'MP-01', qty: 20, unitCost: 345000, date: '2026-11-20' },
+        { id: 'C-5', projectId: 'PRJ-2026-02', materialId: 'MP-02', qty: 18, unitCost: 185000, date: '2026-12-04' },
+        { id: 'C-6', projectId: 'PRJ-2026-02', materialId: 'MP-03', qty: 2, unitCost: 2850000, date: '2026-12-01' },
+
+        { id: 'C-7', projectId: 'PRJ-2026-03', materialId: 'MP-05', qty: 10, unitCost: 48000, date: '2026-12-04' }
+      ],
+
+      activityFeed: [
+        { time: 'Hace 15 min', actor: 'Téc. Jhonatan Rojas', tag: 'ETAPA', text: 'Subió evidencia de espesor de pintura en Horno C.I. Maxiflores.' },
+        { time: 'Hace 42 min', actor: 'Asistente IA WhatsApp', tag: 'IA', text: 'Descontó 4 Motores Extractores 5HP para Cabina Avianca (+$11.400.000).' },
+        { time: 'Hace 2 horas', actor: 'Téc. Carlos Méndez', tag: 'HERRAMIENTA', text: 'Retiró Equipo Soldadura MIG 250A para PRJ-2026-01.' }
+      ],
+
+      chatMessages: [
+        {
+          sender: 'bot',
+          time: '08:00 a. m.',
+          text: '¡Hola! Soy el <strong>Asistente IA de Planta de equintec</strong>. Escríbeme salidas de materia prima, préstamos de herramientas o ingresos de factura y actualizaré el ERP y las Notas de Ensamble al instante.'
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 2. UTILIDADES DE FORMATO Y CÁLCULOS
+    // =========================================================================
+    function formatCOP(num) {
+      return '$ ' + Math.round(num).toLocaleString('es-CO');
+    }
+
+    function getProjectMaterialCost(projectId) {
+      return state.consumptions
+        .filter(c => c.projectId === projectId)
+        .reduce((acc, c) => acc + (c.qty * c.unitCost), 0);
+    }
+
+    function getProjectRealCost(projectId) {
+      const p = state.projects.find(pr => pr.id === projectId);
+      return p ? p.laborCost + getProjectMaterialCost(projectId) : 0;
+    }
+
+    function getAdvancePct(p) {
+      return p.contractValue > 0 ? Math.round((p.advancePaid / p.contractValue) * 100) : 0;
+    }
+
+    function getPendingAdvanceProjects() {
+      return state.projects.filter(p => getAdvancePct(p) < p.expectedAdvancePct);
+    }
+
+    function getNearDeliveryProjects() {
+      return state.projects.filter(p => p.daysToDelivery < 12);
+    }
+
+    function getTotalAlertsCount() {
+      const ids = new Set([
+        ...getPendingAdvanceProjects().map(p => p.id),
+        ...getNearDeliveryProjects().map(p => p.id)
+      ]);
+      return ids.size;
+    }
+
+    function isStageRole() {
+      return state.currentRole.startsWith('stage_');
+    }
+
+    function isAccountingRole() {
+      return state.currentRole === 'accounting';
+    }
+
+    function getStageRoleIndex() {
+      return isStageRole() ? parseInt(state.currentRole.split('_')[1], 10) : null;
+    }
+
+    function getPendingComplianceCount() {
+      return state.projects.reduce((acc, p) => {
+        return acc + (p.complianceDeadlines || []).filter(d => d.status !== 'Cumplido').length;
+      }, 0);
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      const div = document.createElement('div');
+      div.className = 'toast-item';
+      div.innerHTML = `
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+        <span>${msg}</span>
+      `;
+      container.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => div.remove(), 260);
+      }, 3400);
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('mobileOverlay').classList.toggle('open');
+    }
+
+    function openModal(title, htmlContent) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = htmlContent;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    // =========================================================================
+    // 3. NAVEGACIÓN Y CONTROL DE ROLES
+    // =========================================================================
+    const MODULE_META = {
+      dashboard: { title: 'Panel Ejecutivo', subtitle: 'Control operativo, alertas financieras y semáforo de proyectos' },
+      projects: { title: 'Proyectos y Procesos', subtitle: 'Seguimiento por 6 etapas, detalle por fase, adelantos y auditoría' },
+      stages: { title: 'Portal de Etapa', subtitle: 'Registro de actividades, resultados, documentos y calendario restringido' },
+      inventory: { title: 'Inventarios', subtitle: 'Materia prima consumible y herramientas devolutivas en planta' },
+      assembly: { title: 'Notas de Ensamble', subtitle: 'Consolidado contable automático para Siigo, World Office y Helisa' },
+      accounting: { title: 'Apartado Contable', subtitle: 'Presupuestos por proceso, costos, adelantos, inventario y fechas límite' },
+      assistant: { title: 'Asistente IA Planta (WhatsApp)', subtitle: 'Captura operativa en lenguaje natural con extracción JSON en vivo' }
+    };
+
+    function changeRole(roleVal) {
+      state.currentRole = roleVal;
+      if (isStageRole()) {
+        const idx = getStageRoleIndex();
+        state.activeModule = 'stages';
+        showToast(`Rol activo: Etapa ${idx + 1} — ${STAGES[idx]}`);
+      } else if (isAccountingRole()) {
+        state.activeModule = 'accounting';
+        showToast('Rol activo: Área Contable (Contadora)');
+      } else {
+        state.activeModule = 'dashboard';
+        showToast('Rol activo: Gerencia General (Acceso Total)');
+      }
+      renderApp();
+    }
+
+    function switchModule(modKey) {
+      if (isStageRole() && modKey !== 'stages') {
+        modKey = 'stages';
+      } else if (isAccountingRole() && !['accounting', 'assembly'].includes(modKey)) {
+        modKey = 'accounting';
+      }
+      state.activeModule = modKey;
+      if (window.innerWidth <= 860 && document.getElementById('sidebar').classList.contains('open')) {
+        toggleSidebar();
+      }
+      renderApp();
+    }
+
+    function syncSidebarAndHeader() {
+      const restrictedStage = isStageRole();
+      const restrictedAcc = isAccountingRole();
+
+      const navVisibility = {
+        'nav-dashboard': !restrictedStage && !restrictedAcc,
+        'nav-projects': !restrictedStage && !restrictedAcc,
+        'nav-stages': restrictedStage,
+        'nav-inventory': !restrictedStage && !restrictedAcc,
+        'nav-assembly': !restrictedStage,
+        'nav-accounting': !restrictedStage,
+        'nav-assistant': !restrictedStage && !restrictedAcc,
+        'navLabelAI': !restrictedStage && !restrictedAcc
+      };
+
+      Object.keys(navVisibility).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !navVisibility[id]);
+      });
+
+      const roleNotice = document.getElementById('roleNoticeBox');
+      if (restrictedStage) {
+        roleNotice.classList.remove('hidden');
+        roleNotice.innerHTML = '<strong>Acceso Exclusivo por Etapa</strong>Solo puedes ver el calendario hasta tu etapa, documentar y transferir proyectos activos en tu fase.';
+      } else if (restrictedAcc) {
+        roleNotice.classList.remove('hidden');
+        roleNotice.innerHTML = '<strong>Perfil Área Contable</strong>Acceso completo a presupuestos, costos, adelantos, inventario por proyecto, licencias, pagos y Notas de Ensamble.';
+      } else {
+        roleNotice.classList.add('hidden');
+      }
+
+      if (restrictedStage) {
+        const idx = getStageRoleIndex();
+        const queueCount = state.projects.filter(p => p.stageIndex === idx).length;
+        document.getElementById('navStagesText').textContent = `Etapa ${idx + 1}: ${STAGES[idx]}`;
+        document.getElementById('badgeStageQueue').textContent = queueCount;
+        document.getElementById('headerTitle').textContent = `Portal Etapa ${idx + 1}: ${STAGES[idx]}`;
+        document.getElementById('headerSubtitle').textContent = `Responsable: ${STAGE_OWNERS[idx]} · Cola activa y calendario visible hasta tu etapa`;
+      } else {
+        const meta = MODULE_META[state.activeModule];
+        document.getElementById('headerTitle').textContent = meta.title;
+        document.getElementById('headerSubtitle').textContent = meta.subtitle;
+      }
+
+      // Low stock badge
+      const lowCount = state.rawMaterials.filter(m => m.stock <= m.minStock).length;
+      const badgeLow = document.getElementById('badgeLowStock');
+      badgeLow.textContent = lowCount;
+      badgeLow.classList.toggle('hidden', lowCount === 0);
+
+      // Accounting pending deadlines badge
+      const dueCount = getPendingComplianceCount();
+      const badgeAcc = document.getElementById('badgeAccountingDue');
+      if (badgeAcc) {
+        badgeAcc.textContent = dueCount;
+        badgeAcc.classList.toggle('hidden', dueCount === 0);
+      }
+
+      // Active nav state
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.getElementById('nav-' + state.activeModule);
+      if (activeBtn) activeBtn.classList.add('active');
+    }
+
+    function renderApp() {
+      syncSidebarAndHeader();
+      const main = document.getElementById('mainContent');
+      if (state.activeModule === 'dashboard') main.innerHTML = renderDashboard();
+      else if (state.activeModule === 'projects') main.innerHTML = renderProjects();
+      else if (state.activeModule === 'stages') main.innerHTML = renderStagePortal();
+      else if (state.activeModule === 'inventory') main.innerHTML = renderInventory();
+      else if (state.activeModule === 'assembly') main.innerHTML = renderAssembly();
+      else if (state.activeModule === 'accounting') main.innerHTML = renderAccounting();
+      else if (state.activeModule === 'assistant') {
+        main.innerHTML = renderAssistant();
+        const chatBox = document.getElementById('waMessages');
+        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+      }
+    }
+
+    // =========================================================================
+    // 4. MÓDULO: PANEL EJECUTIVO (SOLO GERENCIA)
+    // =========================================================================
+    function renderDashboard() {
+      const totalBudget = state.projects.reduce((s, p) => s + p.budget, 0);
+      const totalReal = state.projects.reduce((s, p) => s + getProjectRealCost(p.id), 0);
+      const execPct = Math.round((totalReal / totalBudget) * 100);
+      const lowStockCount = state.rawMaterials.filter(m => m.stock <= m.minStock).length;
+      const totalPendingAdv = state.projects.reduce((s, p) => {
+        const target = Math.round((p.expectedAdvancePct / 100) * p.contractValue);
+        return s + Math.max(0, target - p.advancePaid);
+      }, 0);
+      const alertsCount = getTotalAlertsCount();
+
+      return `
+        <div class="stack-lg">
+          <!-- Cabecera con Botón de Alertas -->
+          <div class="alert-banner">
+            <div>
+              <div style="font-size:14.5px;font-weight:800;color:var(--eq-charcoal);">Centro de Alertas de Gerencia</div>
+              <div style="font-size:12px;color:var(--eq-muted);margin-top:2px;">Supervisa proyectos pendientes por adelanto del cliente y entregas próximas (menos de 12 días).</div>
+            </div>
+            <button class="btn btn-dark" onclick="openAlertsModal()">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+              <span>Alertas: Adelantos y Próximas Entregas</span>
+              <span class="alert-count-pill" style="${alertsCount === 0 ? 'background:var(--eq-lime);color:#1C1E1B;' : ''}">${alertsCount}</span>
+            </button>
+          </div>
+
+          <!-- 4 Tarjetas KPI -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Proyectos Activos</span>
+                <span class="kpi-icon">
+                  <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value">${state.projects.length}</div>
+              <div class="kpi-sub">En fabricación activa en planta</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Costo Real vs. Presupuesto</span>
+                <span class="kpi-icon">
+                  <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value">${execPct}%</div>
+              <div class="kpi-sub">${formatCOP(totalReal)} / ${formatCOP(totalBudget)}</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Stock en Alerta</span>
+                <span class="kpi-icon ${lowStockCount > 0 ? 'danger' : ''}">
+                  <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value" style="${lowStockCount > 0 ? 'color:var(--eq-red);' : ''}">${lowStockCount}</div>
+              <div class="kpi-sub">Insumos bajo mínimo en bodega</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Saldo Pendiente Adelantos</span>
+                <span class="kpi-icon ${totalPendingAdv > 0 ? 'danger' : ''}">
+                  <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value" style="font-size:20px;">${formatCOP(totalPendingAdv)}</div>
+              <div class="kpi-sub">Por recaudar según meta de avance</div>
+            </div>
+          </div>
+
+          <!-- Semáforo Financiero + Feed en Vivo -->
+          <div class="grid-2-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div style="font-size:14px;font-weight:800;">Semáforo Financiero de Proyectos</div>
+                  <div style="font-size:11.5px;color:var(--eq-muted);">Avance en planta, adelantos y ejecución presupuestal</div>
+                </div>
+                <button class="btn btn-outline" onclick="switchModule('projects')">Ir a Proyectos →</button>
+              </div>
+              <div class="card-body stack-md">
+                ${state.projects.map(p => {
+                  const real = getProjectRealCost(p.id);
+                  const pct = Math.round((real / p.budget) * 100);
+                  const advPct = getAdvancePct(p);
+                  const fillClass = pct >= 90 ? 'red' : pct >= 75 ? 'amber' : '';
+                  const advBadge = advPct < p.expectedAdvancePct ? 'badge-amber' : 'badge-lime';
+                  return `
+                    <div style="padding:14px;border:1px solid var(--eq-border);border-radius:12px;background:#FAFBF8;">
+                      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+                        <div>
+                          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                            <span class="badge badge-dark mono">${p.id}</span>
+                            <span class="badge badge-lime">${STAGES[p.stageIndex]}</span>
+                            <span class="badge ${p.daysToDelivery < 12 ? 'badge-red' : 'badge-gray'}">Entrega en ${p.daysToDelivery} días</span>
+                          </div>
+                          <div style="font-size:14px;font-weight:800;margin-top:6px;">${p.name} — <span style="color:var(--eq-muted);font-weight:600;">${p.client}</span></div>
+                        </div>
+                        <span class="badge ${advBadge}">Adelanto: ${advPct}%</span>
+                      </div>
+                      <div style="margin-top:12px;">
+                        <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:5px;">
+                          <span style="color:var(--eq-muted);">Ejecutado: <strong style="color:var(--eq-charcoal);">${formatCOP(real)}</strong> de ${formatCOP(p.budget)}</span>
+                          <strong style="color:${pct >= 90 ? 'var(--eq-red)' : 'var(--eq-charcoal)'};">${pct}%</strong>
+                        </div>
+                        <div class="progress-track">
+                          <div class="progress-fill ${fillClass}" style="width:${Math.min(pct, 100)}%;"></div>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header" style="background:var(--eq-dark);color:#fff;">
+                <div style="font-size:13.5px;font-weight:800;">Feed Operativo en Vivo</div>
+                <button class="btn btn-primary" style="padding:5px 10px;font-size:11px;" onclick="switchModule('assistant')">Abrir IA</button>
+              </div>
+              <div class="card-body stack-sm" style="max-height:460px;overflow-y:auto;">
+                ${state.activityFeed.map(item => `
+                  <div style="padding:11px 12px;border-radius:10px;background:var(--eq-bg);border:1px solid var(--eq-border);font-size:12px;">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                      <strong style="color:var(--eq-charcoal);">${item.actor}</strong>
+                      <span style="font-size:10.5px;color:var(--eq-muted);">${item.time}</span>
+                    </div>
+                    <div style="color:#333;">${item.text}</div>
+                    <div style="margin-top:6px;">
+                      <span class="badge ${item.tag === 'IA' ? 'badge-lime' : 'badge-dark'}" style="font-size:10px;">${item.tag}</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openAlertsModal() {
+      const pendingAdv = getPendingAdvanceProjects();
+      const nearDel = getNearDeliveryProjects();
+
+      const html = `
+        <div class="stack-lg">
+          <div>
+            <div style="font-size:13px;font-weight:800;color:var(--eq-amber);margin-bottom:8px;">
+              1. Proyectos Pendientes por Adelanto del Cliente (${pendingAdv.length})
+            </div>
+            ${pendingAdv.length === 0 ? `<div class="badge badge-lime">Todos los clientes están al día con sus adelantos.</div>` : `
+              <div class="stack-sm">
+                ${pendingAdv.map(p => {
+                  const pct = getAdvancePct(p);
+                  const target = Math.round((p.expectedAdvancePct / 100) * p.contractValue);
+                  const missing = Math.max(0, target - p.advancePaid);
+                  return `
+                    <div style="padding:12px;border-radius:10px;border:1px solid #FDE68A;background:var(--eq-amber-soft);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                      <div>
+                        <div style="font-size:12.5px;font-weight:800;">${p.id} · ${p.name} (${p.client})</div>
+                        <div style="font-size:11.5px;color:#78350F;margin-top:2px;">
+                          Consignado: <strong>${pct}%</strong> (Meta: ${p.expectedAdvancePct}%) · Faltante: <strong>${formatCOP(missing)}</strong>
+                        </div>
+                      </div>
+                      <button class="btn btn-primary" onclick="openAdvanceModal('${p.id}')">Registrar Abono</button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+
+          <div>
+            <div style="font-size:13px;font-weight:800;color:var(--eq-red);margin-bottom:8px;">
+              2. Proyectos Próximos a Entrega — Menos de 12 días (${nearDel.length})
+            </div>
+            ${nearDel.length === 0 ? `<div class="badge badge-lime">No hay entregas urgentes en los próximos 12 días.</div>` : `
+              <div class="stack-sm">
+                ${nearDel.map(p => `
+                  <div style="padding:12px;border-radius:10px;border:1px solid #FECACA;background:var(--eq-red-soft);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                    <div>
+                      <div style="font-size:12.5px;font-weight:800;color:#7F1D1D;">${p.id} · ${p.name} (${p.client})</div>
+                      <div style="font-size:11.5px;color:#991B1B;margin-top:2px;">
+                        Etapa actual: <strong>${STAGES[p.stageIndex]}</strong>
+                      </div>
+                    </div>
+                    <span class="badge badge-red">Faltan ${p.daysToDelivery} días</span>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+      openModal('Alertas: Adelantos y Próximas Entregas', html);
+    }
+
+    // =========================================================================
+    // 5. MÓDULO: PROYECTOS Y PROCESOS (SOLO GERENCIA)
+    // =========================================================================
+    function renderProjects() {
+      return `
+        <div class="stack-lg">
+          ${state.projects.map(p => {
+            const matCost = getProjectMaterialCost(p.id);
+            const realCost = getProjectRealCost(p.id);
+            const costPct = Math.round((realCost / p.budget) * 100);
+            const advPct = getAdvancePct(p);
+            const isFinal = p.stageIndex >= STAGES.length - 1;
+
+            return `
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <span class="badge badge-dark mono">${p.id}</span>
+                      <span class="badge badge-gray">Entrega en ${p.daysToDelivery} días</span>
+                      <span class="badge badge-lime">Etapa ${p.stageIndex + 1}/6</span>
+                    </div>
+                    <div style="font-size:16px;font-weight:800;margin-top:6px;">${p.name} — ${p.client}</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <button class="btn ${advPct < p.expectedAdvancePct ? 'btn-amber' : 'btn-outline'}" onclick="openAdvanceModal('${p.id}')">
+                      Adelanto Cliente (${advPct}%)
+                    </button>
+                    <button class="btn btn-dark" onclick="openStageDetailModal('${p.id}', ${p.stageIndex})">
+                      Ver qué se realizó por Etapa
+                    </button>
+                    <button class="btn btn-outline" onclick="openProjectAuditModal('${p.id}')">
+                      Bitácora Completa
+                    </button>
+                    <button class="btn btn-primary" onclick="advanceProjectStage('${p.id}')" ${isFinal ? 'disabled' : ''}>
+                      ${isFinal ? 'Etapa Final' : 'Avanzar Etapa →'}
+                    </button>
+                  </div>
+                </div>
+
+                <div class="card-body stack-md">
+                  <!-- Línea de tiempo de 6 etapas con botón individual -->
+                  <div class="stages-grid">
+                    ${STAGES.map((st, idx) => {
+                      const cls = idx < p.stageIndex ? 'done' : idx === p.stageIndex ? 'current' : '';
+                      const docs = (p.stageLogs[idx] || []).length;
+                      const sched = p.stageSchedule[idx];
+                      return `
+                        <div class="stage-box ${cls}">
+                          <div class="stage-num">
+                            <span>Etapa ${idx + 1}</span>
+                            <span>${idx < p.stageIndex ? '✓' : idx === p.stageIndex ? '●' : ''}</span>
+                          </div>
+                          <div class="stage-name">${st}</div>
+                          <div class="stage-docs">Límite: ${sched ? sched.dueDate : '—'} · ${docs} reg.</div>
+                          <button type="button" class="stage-detail-btn" onclick="openStageDetailModal('${p.id}', ${idx})">
+                            Ver qué se realizó
+                          </button>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+
+                  <!-- Barras de Adelanto y Presupuesto -->
+                  <div class="grid-2">
+                    <div style="padding:12px 14px;border-radius:10px;background:var(--eq-bg);border:1px solid var(--eq-border);">
+                      <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:6px;">
+                        <span style="color:var(--eq-muted);">Adelanto Consignado (${formatCOP(p.advancePaid)} / ${formatCOP(p.contractValue)})</span>
+                        <strong>${advPct}%</strong>
+                      </div>
+                      <div class="progress-track">
+                        <div class="progress-fill ${advPct < p.expectedAdvancePct ? 'amber' : ''}" style="width:${Math.min(advPct, 100)}%;"></div>
+                      </div>
+                    </div>
+
+                    <div style="padding:12px 14px;border-radius:10px;background:var(--eq-bg);border:1px solid var(--eq-border);">
+                      <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:6px;">
+                        <span style="color:var(--eq-muted);">Costo Real (${formatCOP(realCost)} · MP: ${formatCOP(matCost)}) vs. Presupuesto</span>
+                        <strong>${costPct}%</strong>
+                      </div>
+                      <div class="progress-track">
+                        <div class="progress-fill ${costPct >= 90 ? 'red' : costPct >= 75 ? 'amber' : ''}" style="width:${Math.min(costPct, 100)}%;"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function advanceProjectStage(projectId) {
+      const p = state.projects.find(pr => pr.id === projectId);
+      if (p && p.stageIndex < STAGES.length - 1) {
+        p.stageIndex++;
+        state.activityFeed.unshift({
+          time: 'Justo ahora',
+          actor: 'Gerencia General',
+          tag: 'ETAPA',
+          text: `${p.id} (${p.client}) avanzó a ${STAGES[p.stageIndex]}.`
+        });
+        showToast(`${p.client} avanzó a "${STAGES[p.stageIndex]}"`);
+        renderApp();
+      }
+    }
+
+    function openAdvanceModal(projectId) {
+      const p = state.projects.find(pr => pr.id === projectId);
+      if (!p) return;
+      const pct = getAdvancePct(p);
+      const pending = Math.max(0, p.contractValue - p.advancePaid);
+
+      const html = `
+        <div class="stack-md">
+          <div style="padding:14px;border-radius:12px;background:var(--eq-bg);border:1px solid var(--eq-border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <div>
+                <div class="mono" style="font-size:11px;color:var(--eq-muted);">${p.id}</div>
+                <div style="font-size:14.5px;font-weight:800;">${p.name} — ${p.client}</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:22px;font-weight:800;">${pct}%</div>
+                <div style="font-size:10.5px;color:var(--eq-muted);">Meta actual: ${p.expectedAdvancePct}%</div>
+              </div>
+            </div>
+            <div class="progress-track" style="margin-bottom:10px;">
+              <div class="progress-fill ${pct < p.expectedAdvancePct ? 'amber' : ''}" style="width:${Math.min(pct, 100)}%;"></div>
+            </div>
+            <div class="grid-3" style="font-size:11.5px;">
+              <div><span style="color:var(--eq-muted);display:block;">Valor Contrato</span><strong>${formatCOP(p.contractValue)}</strong></div>
+              <div><span style="color:var(--eq-muted);display:block;">Consignado</span><strong>${formatCOP(p.advancePaid)}</strong></div>
+              <div><span style="color:var(--eq-muted);display:block;">Saldo Pendiente</span><strong style="color:var(--eq-red);">${formatCOP(pending)}</strong></div>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;">Historial de Consignaciones</div>
+            <div class="table-wrap" style="border:1px solid var(--eq-border);border-radius:10px;">
+              <table>
+                <thead>
+                  <tr><th>Fecha</th><th>Concepto</th><th>Referencia</th><th class="text-right">Monto</th></tr>
+                </thead>
+                <tbody>
+                  ${p.payments.map(pay => `
+                    <tr>
+                      <td>${pay.date}</td>
+                      <td>${pay.concept}</td>
+                      <td class="mono">${pay.ref}</td>
+                      <td class="text-right"><strong>${formatCOP(pay.amount)}</strong></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <form onsubmit="registerAdvance(event, '${p.id}')" style="padding:14px;border-radius:12px;background:var(--eq-lime-soft);border:1px solid var(--eq-lime);" class="stack-sm">
+            <div style="font-size:12.5px;font-weight:800;">Registrar Nuevo Adelanto del Cliente</div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Monto Consignado (COP)</label>
+                <input id="advAmountInput" type="number" min="100000" step="100000" placeholder="Ej. 20000000" required class="form-control" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Referencia Bancaria</label>
+                <input id="advRefInput" type="text" placeholder="Ej. TRF-90214" required class="form-control" />
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+              <button type="submit" class="btn btn-primary">Guardar Consignación</button>
+            </div>
+          </form>
+        </div>
+      `;
+      openModal(`Adelanto Cliente — ${p.client}`, html);
+    }
+
+    function registerAdvance(e, projectId) {
+      e.preventDefault();
+      const p = state.projects.find(pr => pr.id === projectId);
+      const amount = parseInt(document.getElementById('advAmountInput').value, 10);
+      const ref = document.getElementById('advRefInput').value.trim();
+      if (!p || isNaN(amount) || amount <= 0) return;
+
+      p.advancePaid += amount;
+      p.payments.push({
+        date: new Date().toISOString().slice(0, 10),
+        concept: 'Abono parcial consignado',
+        amount,
+        ref
+      });
+      state.activityFeed.unshift({
+        time: 'Justo ahora',
+        actor: 'Tesorería / Gerencia',
+        tag: 'ADELANTO',
+        text: `Consignación de ${formatCOP(amount)} registrada para ${p.client} (ahora ${getAdvancePct(p)}%).`
+      });
+      showToast(`Adelanto registrado para ${p.client}: ahora en ${getAdvancePct(p)}%`);
+      renderApp();
+      openAdvanceModal(projectId);
+    }
+
+    function openProjectAuditModal(projectId) {
+      const p = state.projects.find(pr => pr.id === projectId);
+      if (!p) return;
+
+      const html = `
+        <div class="stack-md">
+          <div style="font-size:12px;color:var(--eq-muted);">
+            Auditoría completa de registros y documentos cargados por cada etapa en <strong>${p.id} — ${p.name}</strong>.
+          </div>
+          ${STAGES.map((st, idx) => {
+            const logs = p.stageLogs[idx] || [];
+            const statusBadge = idx < p.stageIndex ? '<span class="badge badge-lime">Completada</span>'
+              : idx === p.stageIndex ? '<span class="badge badge-dark">En Curso</span>'
+              : '<span class="badge badge-gray">Pendiente</span>';
+            return `
+              <div style="padding:12px 14px;border:1px solid var(--eq-border);border-radius:10px;background:#FAFBF8;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <strong style="font-size:12.5px;">Etapa ${idx + 1}: ${st} <span style="font-weight:500;color:var(--eq-muted);">(${STAGE_OWNERS[idx]})</span></strong>
+                  ${statusBadge}
+                </div>
+                ${logs.length === 0 ? `<div style="font-size:11.5px;color:var(--eq-muted);font-style:italic;">Sin registros cargados aún.</div>` : `
+                  <div class="stack-sm">
+                    ${logs.map(l => `
+                      <div style="padding:9px 11px;background:#fff;border:1px solid var(--eq-border);border-radius:8px;font-size:11.5px;">
+                        <div style="display:flex;justify-content:space-between;color:var(--eq-muted);font-size:10.5px;margin-bottom:3px;">
+                          <strong>${l.author}</strong><span>${l.date}</span>
+                        </div>
+                        <div><strong>Actividad:</strong> ${l.activity}</div>
+                        <div><strong>Resultado:</strong> ${l.result}</div>
+                        ${l.docName ? `<div style="margin-top:5px;"><span class="badge badge-lime">📎 ${l.docName} (${l.docSize || 'Adjunto'})</span></div>` : ''}
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      openModal(`Bitácora y Documentos — ${p.client}`, html);
+    }
+
+    function openStageDetailModal(projectId, stageIdx) {
+      const p = state.projects.find(pr => pr.id === projectId);
+      if (!p) return;
+
+      const logs = p.stageLogs[stageIdx] || [];
+      const sched = p.stageSchedule[stageIdx] || {};
+      const statusText = stageIdx < p.stageIndex ? 'Completada' : stageIdx === p.stageIndex ? 'En Curso' : 'Pendiente';
+      const statusBadge = stageIdx < p.stageIndex ? 'badge-lime' : stageIdx === p.stageIndex ? 'badge-dark' : 'badge-gray';
+
+      const html = `
+        <div class="stack-md">
+          <!-- Selector rápido de las 6 etapas -->
+          <div class="subtabs-wrap">
+            ${STAGES.map((st, i) => `
+              <button type="button" class="subtab-btn ${i === stageIdx ? 'active' : ''}" onclick="openStageDetailModal('${p.id}', ${i})">
+                ${i + 1}. ${st.split(' ')[0]}
+              </button>
+            `).join('')}
+          </div>
+
+          <div style="padding:14px;border-radius:12px;background:var(--eq-bg);border:1px solid var(--eq-border);">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+              <div>
+                <div class="mono" style="font-size:11px;color:var(--eq-muted);">${p.id} · ${p.client}</div>
+                <div style="font-size:15px;font-weight:800;margin-top:2px;">Etapa ${stageIdx + 1}: ${STAGES[stageIdx]}</div>
+                <div style="font-size:12px;color:var(--eq-muted);margin-top:3px;">Responsable: <strong>${STAGE_OWNERS[stageIdx]}</strong></div>
+              </div>
+              <span class="badge ${statusBadge}">${statusText}</span>
+            </div>
+
+            <div class="grid-2" style="margin-top:12px;font-size:11.5px;">
+              <div style="padding:9px 11px;background:#fff;border-radius:8px;border:1px solid var(--eq-border);">
+                <span style="color:var(--eq-muted);display:block;">Fechas Programadas</span>
+                <strong>${sched.startDate || '—'} → ${sched.dueDate || '—'}</strong>
+              </div>
+              <div style="padding:9px 11px;background:#fff;border-radius:8px;border:1px solid var(--eq-border);">
+                <span style="color:var(--eq-muted);display:block;">Proceso Esperado</span>
+                <strong>${sched.expectedProcess || 'Sin definir'}</strong>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:13px;font-weight:800;margin-bottom:8px;">
+              Qué se realizó en esta etapa (${logs.length} ${logs.length === 1 ? 'registro' : 'registros'})
+            </div>
+            ${logs.length === 0 ? `
+              <div style="padding:22px;border:1px dashed var(--eq-border);border-radius:12px;text-align:center;font-size:12px;color:var(--eq-muted);">
+                Todavía no hay actividades ni documentos registrados en <strong>${STAGES[stageIdx]}</strong>.
+              </div>
+            ` : `
+              <div class="stack-sm">
+                ${logs.map(l => `
+                  <div style="padding:12px 14px;border:1px solid var(--eq-border);border-radius:10px;background:#fff;font-size:12px;">
+                    <div style="display:flex;justify-content:space-between;color:var(--eq-muted);font-size:11px;margin-bottom:5px;">
+                      <strong>${l.author}</strong>
+                      <span>${l.date}</span>
+                    </div>
+                    <div style="margin-bottom:4px;"><strong>Actividad realizada:</strong> ${l.activity}</div>
+                    <div style="margin-bottom:6px;"><strong>Resultado obtenido:</strong> ${l.result}</div>
+                    ${l.docName ? `<span class="badge badge-lime">📎 ${l.docName} (${l.docSize || 'Adjunto'})</span>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+      openModal(`Detalle de Etapa — ${p.name}`, html);
+    }
+
+    // =========================================================================
+    // 6. MÓDULO: PORTAL DE ETAPA (ACCESO EXCLUSIVO POR ROL)
+    // =========================================================================
+    function renderStagePortal() {
+      const idx = getStageRoleIndex();
+      const activeQueue = state.projects.filter(p => p.stageIndex === idx);
+
+      return `
+        <div class="stack-lg">
+          <div class="card" style="background:var(--eq-dark);color:#fff;">
+            <div class="card-body" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+              <div>
+                <span class="badge badge-lime" style="margin-bottom:8px;">Acceso Exclusivo · Etapa ${idx + 1}</span>
+                <div style="font-size:18px;font-weight:800;">${STAGES[idx]}</div>
+                <div style="font-size:12px;color:rgba(255,255,255,0.72);margin-top:3px;">
+                  Responsable: ${STAGE_OWNERS[idx]}. Tienes visibilidad de calendario únicamente hasta la Etapa ${idx + 1}; las etapas posteriores permanecen ocultas.
+                </div>
+              </div>
+              <div style="background:rgba(255,255,255,0.08);padding:12px 18px;border-radius:12px;text-align:center;">
+                <div style="font-size:10.5px;text-transform:uppercase;color:rgba(255,255,255,0.6);font-weight:700;">En tu Cola Activa</div>
+                <div style="font-size:26px;font-weight:800;color:var(--eq-lime);">${activeQueue.length}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Calendario Restringido: Solo hasta la etapa actual del rol (0 .. idx) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div style="font-size:14.5px;font-weight:800;">Calendario de Fechas Límite y Procesos (Visible: Etapa 1 a Etapa ${idx + 1})</div>
+                <div style="font-size:11.5px;color:var(--eq-muted);margin-top:2px;">Consulta qué proceso debe ejecutarse en estas fechas, quién lo realizó y cómo va el estado del proyecto hasta tu etapa.</div>
+              </div>
+              <span class="badge badge-dark">Etapas posteriores (${idx + 2} a 6) Ocultas</span>
+            </div>
+            <div class="card-body stack-md">
+              ${state.projects.map(p => {
+                const allowedStages = STAGES.slice(0, idx + 1);
+                const projectStageLabel = p.stageIndex < idx
+                  ? `Aún en Etapa ${p.stageIndex + 1} (${STAGES[p.stageIndex]})`
+                  : p.stageIndex === idx
+                  ? `Activo en tu Etapa (${STAGES[idx]})`
+                  : `Ya superó tu etapa (Transferido)`;
+                const projectStageBadge = p.stageIndex === idx ? 'badge-lime' : p.stageIndex < idx ? 'badge-amber' : 'badge-gray';
+
+                return `
+                  <div style="border:1px solid var(--eq-border);border-radius:12px;overflow:hidden;">
+                    <div style="padding:11px 15px;background:var(--eq-bg);border-bottom:1px solid var(--eq-border);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span class="badge badge-dark mono">${p.id}</span>
+                        <strong style="font-size:13px;">${p.name} — ${p.client}</strong>
+                      </div>
+                      <span class="badge ${projectStageBadge}">${projectStageLabel}</span>
+                    </div>
+                    <div class="table-wrap">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>Etapa</th>
+                            <th>Fechas (Inicio → Límite)</th>
+                            <th>Proceso Esperado en Estas Fechas</th>
+                            <th>Quién Realizó / Responsable</th>
+                            <th class="text-center">Estado</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          ${allowedStages.map((stName, sIdx) => {
+                            const sched = p.stageSchedule[sIdx] || {};
+                            const logs = p.stageLogs[sIdx] || [];
+                            const performedBy = logs.length > 0 ? logs[0].author : STAGE_OWNERS[sIdx];
+                            let stText = 'Pendiente';
+                            let stCls = 'badge-gray';
+                            if (sIdx < p.stageIndex) {
+                              stText = 'Completada';
+                              stCls = 'badge-lime';
+                            } else if (sIdx === p.stageIndex) {
+                              stText = 'En Curso';
+                              stCls = 'badge-dark';
+                            }
+                            return `
+                              <tr style="${sIdx === idx ? 'background:var(--eq-lime-soft);' : ''}">
+                                <td style="font-weight:700;white-space:nowrap;">Etapa ${sIdx + 1}: ${stName}</td>
+                                <td class="mono" style="white-space:nowrap;font-size:11.5px;">${sched.startDate || '—'} → <strong>${sched.dueDate || '—'}</strong></td>
+                                <td>${sched.expectedProcess || '—'}</td>
+                                <td style="white-space:nowrap;">${performedBy}</td>
+                                <td class="text-center"><span class="badge ${stCls}">${stText}</span></td>
+                              </tr>
+                            `;
+                          }).join('')}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          ${activeQueue.length === 0 ? `
+            <div class="card">
+              <div class="card-body" style="text-align:center;padding:42px 20px;">
+                <div style="font-size:15px;font-weight:800;margin-bottom:6px;">No tienes proyectos activos en ${STAGES[idx]}</div>
+                <div style="font-size:12.5px;color:var(--eq-muted);">Cuando la etapa anterior transfiera un proyecto, aparecerá aquí automáticamente con su información y documentos previos.</div>
+              </div>
+            </div>
+          ` : activeQueue.map(p => {
+            const prevLogs = idx > 0 ? (p.stageLogs[idx - 1] || []) : [];
+            const myLogs = p.stageLogs[idx] || [];
+            const isLast = idx >= STAGES.length - 1;
+
+            return `
+              <div class="card">
+                <div class="card-header" style="background:var(--eq-bg);">
+                  <div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <span class="badge badge-dark mono">${p.id}</span>
+                      <span class="badge badge-lime">Activo en ${STAGES[idx]}</span>
+                      <span class="badge badge-gray">Entrega en ${p.daysToDelivery} días</span>
+                    </div>
+                    <div style="font-size:16px;font-weight:800;margin-top:5px;">${p.name} — ${p.client}</div>
+                  </div>
+                  <button class="btn btn-dark" onclick="transferProjectToNextStage('${p.id}', ${idx})">
+                    ${isLast ? 'Finalizar Proyecto y Entregar ✓' : `Finalizar Etapa y Transferir a ${STAGES[idx + 1]} →`}
+                  </button>
+                </div>
+
+                <div class="card-body stack-md">
+                  ${idx > 0 ? `
+                    <div style="padding:12px 14px;border-radius:10px;background:var(--eq-lime-soft);border:1px solid var(--eq-lime);font-size:12px;">
+                      <strong style="display:block;margin-bottom:4px;">Entrega recibida de Etapa ${idx} (${STAGES[idx - 1]}):</strong>
+                      ${prevLogs.length > 0 ? `
+                        <div>${prevLogs[0].result} — <em>${prevLogs[0].author}</em> ${prevLogs[0].docName ? `(<span class="mono">📎 ${prevLogs[0].docName}</span>)` : ''}</div>
+                      ` : `<div style="color:var(--eq-muted);">Sin observaciones previas registradas.</div>`}
+                    </div>
+                  ` : ''}
+
+                  <div class="grid-2">
+                    <!-- Formulario de Registro -->
+                    <form onsubmit="saveStageEntry(event, '${p.id}', ${idx})" style="padding:16px;border-radius:12px;background:var(--eq-bg);border:1px solid var(--eq-border);" class="stack-sm">
+                      <div style="font-size:13px;font-weight:800;">Registrar Actividad y Documento</div>
+                      <div class="form-group">
+                        <label class="form-label">Actividad realizada</label>
+                        <textarea id="act-${p.id}" rows="2" required placeholder="Describe el trabajo ejecutado en ${STAGES[idx]}..." class="form-control"></textarea>
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label">Resultado / Observación técnica</label>
+                        <textarea id="res-${p.id}" rows="2" required placeholder="Resultado obtenido, medidas o validaciones..." class="form-control"></textarea>
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label">Adjuntar documento o evidencia (opcional)</label>
+                        <input id="file-${p.id}" type="file" class="form-control" style="padding:6px;" />
+                      </div>
+                      <button type="submit" class="btn btn-primary" style="margin-top:4px;">Guardar Registro y Documento</button>
+                    </form>
+
+                    <!-- Historial de esta etapa -->
+                    <div class="stack-sm">
+                      <div style="font-size:13px;font-weight:800;">Historial de ${STAGES[idx]} (${myLogs.length})</div>
+                      ${myLogs.length === 0 ? `
+                        <div style="padding:20px;border:1px dashed var(--eq-border);border-radius:12px;text-align:center;font-size:12px;color:var(--eq-muted);">
+                          Aún no has cargado registros en esta etapa.
+                        </div>
+                      ` : myLogs.map(l => `
+                        <div style="padding:12px;border:1px solid var(--eq-border);border-radius:10px;background:#fff;font-size:12px;">
+                          <div style="display:flex;justify-content:space-between;color:var(--eq-muted);font-size:10.5px;margin-bottom:4px;">
+                            <strong>${l.author}</strong><span>${l.date}</span>
+                          </div>
+                          <div><strong>Actividad:</strong> ${l.activity}</div>
+                          <div style="margin-top:3px;"><strong>Resultado:</strong> ${l.result}</div>
+                          ${l.docName ? `<div style="margin-top:6px;"><span class="badge badge-lime">📎 ${l.docName} (${l.docSize})</span></div>` : ''}
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function saveStageEntry(e, projectId, stageIdx) {
+      e.preventDefault();
+      const p = state.projects.find(pr => pr.id === projectId);
+      if (!p) return;
+
+      const activity = document.getElementById('act-' + projectId).value.trim();
+      const result = document.getElementById('res-' + projectId).value.trim();
+      const fileInput = document.getElementById('file-' + projectId);
+
+      let docName = `Evidencia_${STAGES[stageIdx].split(' ')[0]}_${p.id}.pdf`;
+      let docSize = 'Simulado 420 KB';
+      if (fileInput && fileInput.files && fileInput.files.length > 0) {
+        const f = fileInput.files[0];
+        docName = f.name;
+        docSize = Math.max(1, Math.round(f.size / 1024)) + ' KB';
+      }
+
+      const now = new Date();
+      const stamp = now.toISOString().slice(0, 10) + ' ' + now.toTimeString().slice(0, 5);
+
+      if (!p.stageLogs[stageIdx]) p.stageLogs[stageIdx] = [];
+      p.stageLogs[stageIdx].unshift({
+        date: stamp,
+        author: STAGE_OWNERS[stageIdx],
+        activity,
+        result,
+        docName,
+        docSize
+      });
+
+      state.activityFeed.unshift({
+        time: 'Justo ahora',
+        actor: STAGE_OWNERS[stageIdx],
+        tag: 'ETAPA',
+        text: `Registró avance y documento (${docName}) en ${STAGES[stageIdx]} para ${p.client}.`
+      });
+
+      showToast(`Registro guardado en ${STAGES[stageIdx]} para ${p.client}`);
+      renderApp();
+    }
+
+    function transferProjectToNextStage(projectId, currentIdx) {
+      const p = state.projects.find(pr => pr.id === projectId);
+      if (!p) return;
+      if (currentIdx < STAGES.length - 1) {
+        p.stageIndex = currentIdx + 1;
+        state.activityFeed.unshift({
+          time: 'Justo ahora',
+          actor: STAGE_OWNERS[currentIdx],
+          tag: 'ETAPA',
+          text: `Transfirió ${p.id} (${p.client}) a ${STAGES[p.stageIndex]}.`
+        });
+        showToast(`${p.client} transferido a ${STAGES[p.stageIndex]}`);
+      } else {
+        showToast(`${p.client} completó todas las etapas de planta`);
+      }
+      renderApp();
+    }
+
+    // =========================================================================
+    // 7. MÓDULO: INVENTARIOS (SOLO GERENCIA)
+    // =========================================================================
+    function renderInventory() {
+      const isRaw = state.inventoryTab === 'raw';
+      return `
+        <div class="stack-lg">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div class="tabs-bar">
+              <button class="tab-btn ${isRaw ? 'active' : ''}" onclick="setInventoryTab('raw')">Materia Prima (Consumibles)</button>
+              <button class="tab-btn ${!isRaw ? 'active' : ''}" onclick="setInventoryTab('tools')">Herramientas (Devolutivas)</button>
+            </div>
+            ${isRaw ? `<button class="btn btn-primary" onclick="openStockEntryModal()">+ Registrar Entrada de Stock</button>` : ''}
+          </div>
+
+          ${isRaw ? `
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div style="font-size:14px;font-weight:800;">Materia Prima en Bodega</div>
+                  <div style="font-size:11.5px;color:var(--eq-muted);">Control de consumibles con alertas de stock mínimo y costo unitario</div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Código</th>
+                      <th>Descripción</th>
+                      <th class="text-right">Stock Actual</th>
+                      <th class="text-right">Stock Mínimo</th>
+                      <th>Unidad</th>
+                      <th class="text-right">Costo Unitario</th>
+                      <th class="text-center">Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${state.rawMaterials.map(m => {
+                      const low = m.stock <= m.minStock;
+                      return `
+                        <tr>
+                          <td class="mono" style="font-weight:700;color:var(--eq-muted);">${m.code}</td>
+                          <td style="font-weight:700;">${m.name}</td>
+                          <td class="text-right mono" style="font-weight:800;color:${low ? 'var(--eq-red)' : 'var(--eq-charcoal)'};">${m.stock}</td>
+                          <td class="text-right mono" style="color:var(--eq-muted);">${m.minStock}</td>
+                          <td>${m.unit}</td>
+                          <td class="text-right" style="font-weight:700;">${formatCOP(m.unitCost)}</td>
+                          <td class="text-center">
+                            <span class="badge ${low ? 'badge-red' : 'badge-lime'}">${low ? 'Stock Bajo' : 'OK'}</span>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ` : `
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div style="font-size:14px;font-weight:800;">Herramientas (Devolutivas)</div>
+                  <div style="font-size:11.5px;color:var(--eq-muted);">Control de préstamos por técnico y proyecto</div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Código</th>
+                      <th>Herramienta</th>
+                      <th>Estado</th>
+                      <th>Responsable</th>
+                      <th>Proyecto Asignado</th>
+                      <th class="text-right">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${state.tools.map(t => {
+                      const prj = state.projects.find(p => p.id === t.projectId);
+                      const lent = t.status === 'Prestada';
+                      return `
+                        <tr>
+                          <td class="mono" style="font-weight:700;color:var(--eq-muted);">${t.code}</td>
+                          <td style="font-weight:700;">${t.name}</td>
+                          <td><span class="badge ${lent ? 'badge-dark' : 'badge-lime'}">${t.status}</span></td>
+                          <td>${t.technician || '—'}</td>
+                          <td>${prj ? `${prj.id} (${prj.client})` : '—'}</td>
+                          <td class="text-right">
+                            ${lent
+                              ? `<button class="btn btn-primary" style="padding:6px 12px;font-size:11.5px;" onclick="returnTool('${t.id}')">Devolver</button>`
+                              : `<button class="btn btn-dark" style="padding:6px 12px;font-size:11.5px;" onclick="openLendToolModal('${t.id}')">Prestar</button>`
+                            }
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function setInventoryTab(tab) {
+      state.inventoryTab = tab;
+      renderApp();
+    }
+
+    function openStockEntryModal() {
+      const html = `
+        <form onsubmit="submitStockEntry(event)" class="stack-md">
+          <div class="form-group">
+            <label class="form-label">Materia Prima</label>
+            <select id="entryMatId" class="form-control">
+              ${state.rawMaterials.map(m => `<option value="${m.id}">${m.code} — ${m.name} (Stock: ${m.stock} ${m.unit})</option>`).join('')}
+            </select>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Cantidad que ingresa</label>
+              <input id="entryQty" type="number" min="1" value="10" required class="form-control" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">N° Factura / Remisión</label>
+              <input id="entryRef" type="text" value="FAC-9045" required class="form-control" />
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Registrar Entrada</button>
+          </div>
+        </form>
+      `;
+      openModal('Registrar Entrada de Materia Prima', html);
+    }
+
+    function submitStockEntry(e) {
+      e.preventDefault();
+      const matId = document.getElementById('entryMatId').value;
+      const qty = parseInt(document.getElementById('entryQty').value, 10);
+      const ref = document.getElementById('entryRef').value.trim();
+      const mat = state.rawMaterials.find(m => m.id === matId);
+      if (!mat || isNaN(qty) || qty <= 0) return;
+
+      mat.stock += qty;
+      state.activityFeed.unshift({
+        time: 'Justo ahora',
+        actor: 'Bodega',
+        tag: 'INVENTARIO',
+        text: `Ingresaron +${qty} ${mat.unit} de ${mat.name} (${ref}).`
+      });
+      closeModal();
+      showToast(`Stock actualizado: +${qty} ${mat.unit} de ${mat.name}`);
+      renderApp();
+    }
+
+    function openLendToolModal(toolId) {
+      const tool = state.tools.find(t => t.id === toolId);
+      const html = `
+        <form onsubmit="submitLendTool(event, '${tool.id}')" class="stack-md">
+          <div class="form-group">
+            <label class="form-label">Técnico Responsable</label>
+            <input id="lendTechInput" type="text" value="Andrés Pardo" required class="form-control" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Proyecto Destino</label>
+            <select id="lendProjectInput" class="form-control">
+              ${state.projects.map(p => `<option value="${p.id}">${p.id} — ${p.name} (${p.client})</option>`).join('')}
+            </select>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Confirmar Préstamo</button>
+          </div>
+        </form>
+      `;
+      openModal(`Prestar Herramienta — ${tool.name}`, html);
+    }
+
+    function submitLendTool(e, toolId) {
+      e.preventDefault();
+      const tool = state.tools.find(t => t.id === toolId);
+      tool.status = 'Prestada';
+      tool.technician = document.getElementById('lendTechInput').value.trim();
+      tool.projectId = document.getElementById('lendProjectInput').value;
+      closeModal();
+      showToast(`${tool.name} prestada a ${tool.technician}`);
+      renderApp();
+    }
+
+    function returnTool(toolId) {
+      const tool = state.tools.find(t => t.id === toolId);
+      tool.status = 'En Bodega';
+      tool.technician = null;
+      tool.projectId = null;
+      showToast(`${tool.name} devuelta a bodega`);
+      renderApp();
+    }
+
+    // =========================================================================
+    // 8. MÓDULO: NOTAS DE ENSAMBLE (PUENTE CONTABLE)
+    // =========================================================================
+    function renderAssembly() {
+      const prj = state.projects.find(p => p.id === state.selectedAssemblyId) || state.projects[0];
+      const grouped = {};
+      state.consumptions
+        .filter(c => c.projectId === prj.id)
+        .forEach(c => {
+          if (!grouped[c.materialId]) {
+            const mat = state.rawMaterials.find(m => m.id === c.materialId);
+            grouped[c.materialId] = {
+              code: mat ? mat.code : c.materialId,
+              name: mat ? mat.name : c.materialId,
+              unit: mat ? mat.unit : 'Und',
+              qty: 0,
+              unitCost: c.unitCost
+            };
+          }
+          grouped[c.materialId].qty += c.qty;
+        });
+
+      const items = Object.values(grouped);
+      const total = items.reduce((s, i) => s + (i.qty * i.unitCost), 0);
+
+      return `
+        <div class="stack-lg">
+          <div class="card">
+            <div class="card-body" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+              <div style="min-width:260px;flex:1;">
+                <label class="form-label" style="display:block;margin-bottom:6px;">Seleccionar Proyecto para Nota de Ensamble</label>
+                <select class="form-control" style="max-width:440px;" onchange="selectAssemblyProject(this.value)">
+                  ${state.projects.map(p => `<option value="${p.id}" ${p.id === prj.id ? 'selected' : ''}>${p.assemblyCode} — ${p.name} (${p.client})</option>`).join('')}
+                </select>
+              </div>
+              <span class="badge badge-lime" style="padding:8px 14px;font-size:12px;">
+                ✓ Compatible con Siigo / World Office / Helisa
+              </span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header" style="background:var(--eq-dark);color:#fff;">
+              <div>
+                <span class="badge badge-lime mono">${prj.assemblyCode}</span>
+                <div style="font-size:16px;font-weight:800;margin-top:6px;">Nota de Ensamble — ${prj.name}</div>
+                <div style="font-size:11.5px;color:rgba(255,255,255,0.7);">Cliente: ${prj.client} · Código Proyecto: ${prj.id}</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:10.5px;text-transform:uppercase;color:rgba(255,255,255,0.6);font-weight:700;">Costo Total Materia Prima</div>
+                <div style="font-size:22px;font-weight:800;color:var(--eq-lime);">${formatCOP(total)}</div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Materia Prima Consumida</th>
+                    <th class="text-right">Cantidad</th>
+                    <th class="text-right">Costo Unitario</th>
+                    <th class="text-right">Subtotal (COP)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${items.length === 0 ? `
+                    <tr><td colspan="5" class="text-center" style="padding:24px;color:var(--eq-muted);">Sin consumos registrados aún para este proyecto.</td></tr>
+                  ` : items.map(i => `
+                    <tr>
+                      <td class="mono" style="font-weight:700;color:var(--eq-muted);">${i.code}</td>
+                      <td style="font-weight:700;">${i.name}</td>
+                      <td class="text-right mono" style="font-weight:700;">${i.qty} ${i.unit}</td>
+                      <td class="text-right">${formatCOP(i.unitCost)}</td>
+                      <td class="text-right" style="font-weight:800;">${formatCOP(i.qty * i.unitCost)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card-header" style="background:var(--eq-bg);border-top:1px solid var(--eq-border);border-bottom:none;">
+              <span style="font-size:12px;color:var(--eq-muted);">Descarga el archivo plano con codificación UTF-8 listo para importación contable.</span>
+              <button class="btn btn-primary" onclick="downloadAssemblyCSV('${prj.id}')">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                <span>Descargar Nota de Ensamble (.CSV)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectAssemblyProject(id) {
+      state.selectedAssemblyId = id;
+      renderApp();
+    }
+
+    function downloadAssemblyCSV(projectId) {
+      const prj = state.projects.find(p => p.id === projectId);
+      const grouped = {};
+      state.consumptions
+        .filter(c => c.projectId === prj.id)
+        .forEach(c => {
+          if (!grouped[c.materialId]) {
+            const mat = state.rawMaterials.find(m => m.id === c.materialId);
+            grouped[c.materialId] = {
+              code: mat ? mat.code : c.materialId,
+              name: mat ? mat.name : c.materialId,
+              unit: mat ? mat.unit : 'Und',
+              qty: 0,
+              unitCost: c.unitCost
+            };
+          }
+          grouped[c.materialId].qty += c.qty;
+        });
+
+      const headers = ['Nota_Ensamble', 'Proyecto', 'Cliente', 'Codigo_Insumo', 'Materia_Prima', 'Unidad', 'Cantidad', 'Costo_Unitario_COP', 'Subtotal_COP', 'Fecha'];
+      const today = new Date().toISOString().slice(0, 10);
+      const rows = Object.values(grouped).map(i => [
+        prj.assemblyCode,
+        prj.id,
+        `"${prj.client}"`,
+        i.code,
+        `"${i.name}"`,
+        i.unit,
+        i.qty,
+        i.unitCost,
+        i.qty * i.unitCost,
+        today
+      ].join(','));
+
+      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${prj.assemblyCode}_${prj.id}_Equintec.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast(`Archivo ${prj.assemblyCode}.csv descargado`);
+    }
+
+    // =========================================================================
+    // 8B. MÓDULO: APARTADO CONTABLE (PRESUPUESTOS, COSTOS, CALENDARIO, INVENTARIO, LICENCIAS)
+    // =========================================================================
+    function renderAccounting() {
+      const prj = state.projects.find(p => p.id === state.selectedAccountingId) || state.projects[0];
+      const f = state.accountingFilter;
+
+      const matCost = getProjectMaterialCost(prj.id);
+      const realCost = getProjectRealCost(prj.id);
+      const budgetRemaining = prj.budget - realCost;
+      const budgetPct = Math.round((realCost / prj.budget) * 100);
+      const advPct = getAdvancePct(prj);
+      const pendingAdvance = Math.max(0, prj.contractValue - prj.advancePaid);
+
+      const totalAllocatedStages = prj.stageSchedule.reduce((s, st) => s + st.budgetAllocated, 0);
+      const totalSpentStages = prj.stageSchedule.reduce((s, st) => s + st.spent, 0);
+
+      // Consolidado de inventario requerido vs consumido vs bodega
+      const inventoryRows = (prj.requiredInventory || []).map(req => {
+        const mat = state.rawMaterials.find(m => m.id === req.materialId);
+        const consumedQty = state.consumptions
+          .filter(c => c.projectId === prj.id && c.materialId === req.materialId)
+          .reduce((sum, c) => sum + c.qty, 0);
+        const missingQty = Math.max(0, req.requiredQty - consumedQty);
+        const stockBodega = mat ? mat.stock : 0;
+        const unitCost = mat ? mat.unitCost : 0;
+        const status = missingQty === 0
+          ? { text: 'Completo en obra', cls: 'badge-lime' }
+          : stockBodega >= missingQty
+          ? { text: 'Disponible en bodega', cls: 'badge-amber' }
+          : { text: 'Falta comprar', cls: 'badge-red' };
+
+        return {
+          code: mat ? mat.code : req.materialId,
+          name: mat ? mat.name : req.materialId,
+          unit: mat ? mat.unit : 'Und',
+          requiredQty: req.requiredQty,
+          consumedQty,
+          missingQty,
+          stockBodega,
+          estTotalCost: req.requiredQty * unitCost,
+          status
+        };
+      });
+
+      const deadlines = prj.complianceDeadlines || [];
+      const pendingDeadlinesCount = deadlines.filter(d => d.status !== 'Cumplido').length;
+
+      return `
+        <div class="stack-lg">
+          <!-- Selector de Proyecto + Filtros de Sección -->
+          <div class="card">
+            <div class="card-body stack-md">
+              <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;">
+                <div style="min-width:260px;flex:1;">
+                  <label class="form-label" style="display:block;margin-bottom:6px;">Proyecto en Auditoría Contable</label>
+                  <select class="form-control" style="max-width:460px;" onchange="selectAccountingProject(this.value)">
+                    ${state.projects.map(p => `<option value="${p.id}" ${p.id === prj.id ? 'selected' : ''}>${p.id} — ${p.name} (${p.client})</option>`).join('')}
+                  </select>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn btn-amber" onclick="openAdvanceModal('${prj.id}')">Adelantos Cliente (${advPct}%)</button>
+                  <button class="btn btn-primary" onclick="openAddDeadlineModal('${prj.id}')">+ Fecha Límite (Licencia / Pago)</button>
+                </div>
+              </div>
+
+              <div class="subtabs-wrap">
+                <button class="subtab-btn ${f === 'all' ? 'active' : ''}" onclick="setAccountingFilter('all')">Vista Completa</button>
+                <button class="subtab-btn ${f === 'budgets' ? 'active' : ''}" onclick="setAccountingFilter('budgets')">Presupuestos, Costos y Adelantos</button>
+                <button class="subtab-btn ${f === 'calendar' ? 'active' : ''}" onclick="setAccountingFilter('calendar')">Calendario por Proceso</button>
+                <button class="subtab-btn ${f === 'inventory' ? 'active' : ''}" onclick="setAccountingFilter('inventory')">Inventario del Proyecto</button>
+                <button class="subtab-btn ${f === 'deadlines' ? 'active' : ''}" onclick="setAccountingFilter('deadlines')">Licencias, Licitaciones y Pagos (${pendingDeadlinesCount})</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPIs Contables del Proyecto -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Presupuesto Proyecto</span></div>
+              <div class="kpi-value" style="font-size:20px;">${formatCOP(prj.budget)}</div>
+              <div class="kpi-sub">Valor contrato: ${formatCOP(prj.contractValue)}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Costo Real Ejecutado</span></div>
+              <div class="kpi-value" style="font-size:20px;color:${budgetPct >= 90 ? 'var(--eq-red)' : 'var(--eq-charcoal)'};">${formatCOP(realCost)}</div>
+              <div class="kpi-sub">${budgetPct}% ejecutado · Saldo: ${formatCOP(budgetRemaining)}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Adelantos Recibidos</span></div>
+              <div class="kpi-value" style="font-size:20px;">${formatCOP(prj.advancePaid)}</div>
+              <div class="kpi-sub">${advPct}% consignado · Por cobrar: ${formatCOP(pendingAdvance)}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Hitos / Pagos Pendientes</span></div>
+              <div class="kpi-value" style="font-size:22px;color:${pendingDeadlinesCount > 0 ? 'var(--eq-red)' : 'var(--eq-charcoal)'};">${pendingDeadlinesCount}</div>
+              <div class="kpi-sub">Licencias, licitaciones y pagos por vencer</div>
+            </div>
+          </div>
+
+          <!-- 1. Presupuestos por Proceso, Costos y Adelantos -->
+          ${(f === 'all' || f === 'budgets') ? `
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div style="font-size:14.5px;font-weight:800;">Presupuesto y Ejecución por Cada Proceso</div>
+                  <div style="font-size:11.5px;color:var(--eq-muted);">Cuánto se asignó a cada etapa, cuánto se ha dado/ejecutado y saldo disponible</div>
+                </div>
+                <span class="badge badge-lime">MP: ${formatCOP(matCost)} · MO: ${formatCOP(prj.laborCost)}</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Proceso / Etapa</th>
+                      <th>Responsable</th>
+                      <th class="text-right">Presupuesto Asignado</th>
+                      <th class="text-right">Dado / Ejecutado</th>
+                      <th class="text-right">Saldo Disponible</th>
+                      <th class="text-center">% Uso</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${STAGES.map((st, i) => {
+                      const sc = prj.stageSchedule[i];
+                      const rem = sc.budgetAllocated - sc.spent;
+                      const pct = sc.budgetAllocated > 0 ? Math.round((sc.spent / sc.budgetAllocated) * 100) : 0;
+                      return `
+                        <tr>
+                          <td style="font-weight:700;">Etapa ${i + 1}: ${st}</td>
+                          <td>${STAGE_OWNERS[i]}</td>
+                          <td class="text-right">${formatCOP(sc.budgetAllocated)}</td>
+                          <td class="text-right" style="font-weight:700;">${formatCOP(sc.spent)}</td>
+                          <td class="text-right" style="color:${rem < 0 ? 'var(--eq-red)' : 'var(--eq-muted)'};">${formatCOP(rem)}</td>
+                          <td class="text-center"><span class="badge ${pct >= 95 ? 'badge-red' : pct > 0 ? 'badge-lime' : 'badge-gray'}">${pct}%</span></td>
+                        </tr>
+                      `;
+                    }).join('')}
+                    <tr style="background:var(--eq-bg);font-weight:800;">
+                      <td colspan="2">TOTAL CONSOLIDADO POR PROCESOS</td>
+                      <td class="text-right">${formatCOP(totalAllocatedStages)}</td>
+                      <td class="text-right">${formatCOP(totalSpentStages)}</td>
+                      <td class="text-right">${formatCOP(totalAllocatedStages - totalSpentStages)}</td>
+                      <td class="text-center">${Math.round((totalSpentStages / totalAllocatedStages) * 100)}%</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- 2. Calendario Contable según Cada Proceso -->
+          ${(f === 'all' || f === 'calendar') ? `
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div style="font-size:14.5px;font-weight:800;">Calendario de Procesos — Cómo Debería Ir el Proyecto</div>
+                  <div style="font-size:11.5px;color:var(--eq-muted);">Cronograma completo de las 6 etapas, entregables esperados y estado actual</div>
+                </div>
+                <span class="badge badge-dark">Entrega proyectada en ${prj.daysToDelivery} días</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Etapa</th>
+                      <th>Fechas (Inicio → Límite)</th>
+                      <th>Cómo Debe Ir el Proceso</th>
+                      <th>Responsable</th>
+                      <th class="text-center">Estado Actual</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${STAGES.map((st, i) => {
+                      const sc = prj.stageSchedule[i];
+                      const stBadge = i < prj.stageIndex ? '<span class="badge badge-lime">Completada</span>'
+                        : i === prj.stageIndex ? '<span class="badge badge-dark">En Curso</span>'
+                        : '<span class="badge badge-gray">Pendiente</span>';
+                      return `
+                        <tr style="${i === prj.stageIndex ? 'background:var(--eq-lime-soft);' : ''}">
+                          <td style="font-weight:700;white-space:nowrap;">Etapa ${i + 1}: ${st}</td>
+                          <td class="mono" style="white-space:nowrap;font-size:11.5px;">${sc.startDate} → <strong>${sc.dueDate}</strong></td>
+                          <td>${sc.expectedProcess}</td>
+                          <td style="white-space:nowrap;">${STAGE_OWNERS[i]}</td>
+                          <td class="text-center">${stBadge}</td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- 3. Inventario Necesario del Proyecto -->
+          ${(f === 'all' || f === 'inventory') ? `
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div style="font-size:14.5px;font-weight:800;">Inventario Necesario del Proyecto (Requerido vs. Consumido vs. Bodega)</div>
+                  <div style="font-size:11.5px;color:var(--eq-muted);">Lista de materiales necesarios para fabricar ${prj.name} y su disponibilidad real</div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Código</th>
+                      <th>Material Requerido</th>
+                      <th class="text-right">Requerido</th>
+                      <th class="text-right">Consumido</th>
+                      <th class="text-right">Faltante Obra</th>
+                      <th class="text-right">Stock Bodega</th>
+                      <th class="text-right">Costo Estimado</th>
+                      <th class="text-center">Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${inventoryRows.map(r => `
+                      <tr>
+                        <td class="mono" style="font-weight:700;color:var(--eq-muted);">${r.code}</td>
+                        <td style="font-weight:700;">${r.name}</td>
+                        <td class="text-right mono">${r.requiredQty} ${r.unit}</td>
+                        <td class="text-right mono" style="font-weight:700;">${r.consumedQty} ${r.unit}</td>
+                        <td class="text-right mono" style="color:${r.missingQty > 0 ? 'var(--eq-amber)' : 'var(--eq-muted)'};">${r.missingQty} ${r.unit}</td>
+                        <td class="text-right mono">${r.stockBodega} ${r.unit}</td>
+                        <td class="text-right" style="font-weight:700;">${formatCOP(r.estTotalCost)}</td>
+                        <td class="text-center"><span class="badge ${r.status.cls}">${r.status.text}</span></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- 4. Fechas Límite de Licencias, Licitaciones y Pagos -->
+          ${(f === 'all' || f === 'deadlines') ? `
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div style="font-size:14.5px;font-weight:800;">Fechas Límite: Licencias, Licitaciones y Pagos del Proyecto</div>
+                  <div style="font-size:11.5px;color:var(--eq-muted);">Control legal, tributario y de tesorería para evitar multas o retrasos</div>
+                </div>
+                <button class="btn btn-primary" onclick="openAddDeadlineModal('${prj.id}')">+ Agregar Fecha Límite</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Categoría</th>
+                      <th>Descripción del Trámite / Pago</th>
+                      <th>Fecha Límite</th>
+                      <th class="text-right">Monto Asociado</th>
+                      <th class="text-center">Estado</th>
+                      <th class="text-right">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${deadlines.map(d => {
+                      const typeCls = d.type === 'Licencia' ? 'badge-dark' : d.type === 'Licitación' ? 'badge-amber' : 'badge-lime';
+                      const stCls = d.status === 'Cumplido' ? 'badge-lime' : d.status === 'Próximo a vencer' ? 'badge-red' : 'badge-amber';
+                      return `
+                        <tr>
+                          <td><span class="badge ${typeCls}">${d.type}</span></td>
+                          <td style="font-weight:700;">${d.title}</td>
+                          <td class="mono" style="font-weight:700;">${d.dueDate}</td>
+                          <td class="text-right">${d.amount > 0 ? formatCOP(d.amount) : '—'}</td>
+                          <td class="text-center"><span class="badge ${stCls}">${d.status}</span></td>
+                          <td class="text-right">
+                            ${d.status !== 'Cumplido'
+                              ? `<button class="btn btn-primary" style="padding:5px 10px;font-size:11px;" onclick="markDeadlineDone('${prj.id}', '${d.id}')">Marcar Cumplido</button>`
+                              : `<span style="font-size:11.5px;color:var(--eq-muted);font-weight:700;">✓ Al día</span>`
+                            }
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function selectAccountingProject(id) {
+      state.selectedAccountingId = id;
+      renderApp();
+    }
+
+    function setAccountingFilter(filter) {
+      state.accountingFilter = filter;
+      renderApp();
+    }
+
+    function markDeadlineDone(projectId, deadlineId) {
+      const p = state.projects.find(pr => pr.id === projectId);
+      if (!p) return;
+      const item = (p.complianceDeadlines || []).find(d => d.id === deadlineId);
+      if (item) {
+        item.status = 'Cumplido';
+        state.activityFeed.unshift({
+          time: 'Justo ahora',
+          actor: 'Área Contable',
+          tag: 'CONTABLE',
+          text: `Marcó como cumplido (${item.type}): ${item.title} en ${p.client}.`
+        });
+        showToast(`${item.type} marcada como cumplida`);
+        renderApp();
+      }
+    }
+
+    function openAddDeadlineModal(projectId) {
+      const p = state.projects.find(pr => pr.id === projectId);
+      if (!p) return;
+      const html = `
+        <form onsubmit="submitNewDeadline(event, '${p.id}')" class="stack-md">
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Categoría</label>
+              <select id="dlType" class="form-control">
+                <option value="Licencia">Licencia</option>
+                <option value="Licitación">Licitación</option>
+                <option value="Pago">Pago</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Fecha Límite</label>
+              <input id="dlDate" type="date" value="2026-12-15" required class="form-control" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Descripción del trámite, licencia o pago</label>
+            <input id="dlTitle" type="text" required placeholder="Ej. Pago póliza de cumplimiento o licencia ambiental..." class="form-control" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Monto asociado en COP (0 si no aplica)</label>
+            <input id="dlAmount" type="number" min="0" step="50000" value="0" class="form-control" />
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar Fecha Límite</button>
+          </div>
+        </form>
+      `;
+      openModal(`Nueva Fecha Límite — ${p.client}`, html);
+    }
+
+    function submitNewDeadline(e, projectId) {
+      e.preventDefault();
+      const p = state.projects.find(pr => pr.id === projectId);
+      if (!p) return;
+      const type = document.getElementById('dlType').value;
+      const dueDate = document.getElementById('dlDate').value;
+      const title = document.getElementById('dlTitle').value.trim();
+      const amount = parseInt(document.getElementById('dlAmount').value, 10) || 0;
+
+      p.complianceDeadlines.push({
+        id: 'DL-' + Date.now(),
+        type,
+        title,
+        dueDate,
+        amount,
+        status: 'Pendiente'
+      });
+      closeModal();
+      showToast(`Fecha límite de ${type} agregada para ${p.client}`);
+      renderApp();
+    }
+
+    // =========================================================================
+    // 9. MÓDULO: ASISTENTE IA PLANTA (SIMULADOR WHATSAPP + JSON)
+    // =========================================================================
+    function renderAssistant() {
+      return `
+        <div class="wa-layout">
+          <!-- Izquierda: Chat WhatsApp -->
+          <div class="card wa-chat-card">
+            <div class="wa-header">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="avatar-circle">IA</div>
+                <div>
+                  <div style="font-size:13.5px;font-weight:800;">equintec Planta Bot</div>
+                  <div style="font-size:11px;color:var(--eq-lime);">en línea · conectado al ERP en tiempo real</div>
+                </div>
+              </div>
+              <span class="badge badge-lime" style="font-size:10px;">WhatsApp API</span>
+            </div>
+
+            <div id="waMessages" class="wa-messages">
+              ${state.chatMessages.map(m => `
+                <div class="wa-bubble ${m.sender}">
+                  <div>${m.text}</div>
+                  <div class="wa-time">${m.time}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <form onsubmit="submitWaForm(event)" class="wa-input-bar">
+              <input id="waInput" type="text" placeholder="Escribe un reporte de planta..." class="form-control" />
+              <button type="submit" class="btn btn-primary">Enviar</button>
+            </form>
+          </div>
+
+          <!-- Derecha: Pruebas rápidas + JSON Estructurado -->
+          <div class="stack-md">
+            <div class="card">
+              <div class="card-header">
+                <div style="font-size:13.5px;font-weight:800;">Pruebas Rápidas de Planta</div>
+              </div>
+              <div class="card-body stack-sm">
+                <button class="quick-prompt-btn" onclick="processWaMessage('Saqué 4 láminas calibre 16 para la cabina de Avianca')">
+                  <div style="font-size:12px;font-weight:800;">1. Salida de Materia Prima</div>
+                  <div style="font-size:11.5px;color:var(--eq-muted);margin-top:2px;">"Saqué 4 láminas calibre 16 para la cabina de Avianca"</div>
+                </button>
+                <button class="quick-prompt-btn" onclick="processWaMessage('Me llevé la pulidora DeWalt para el horno de Maxiflores')">
+                  <div style="font-size:12px;font-weight:800;">2. Préstamo de Herramienta</div>
+                  <div style="font-size:11.5px;color:var(--eq-muted);margin-top:2px;">"Me llevé la pulidora DeWalt para el horno de Maxiflores"</div>
+                </button>
+                <button class="quick-prompt-btn" onclick="processWaMessage('Ingresaron 10 galones de pintura electrostática factura #8821')">
+                  <div style="font-size:12px;font-weight:800;">3. Entrada de Factura a Bodega</div>
+                  <div style="font-size:11.5px;color:var(--eq-muted);margin-top:2px;">"Ingresaron 10 galones de pintura electrostática factura #8821"</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="card" style="background:var(--eq-dark);color:#fff;">
+              <div class="card-header" style="border-bottom-color:rgba(255,255,255,0.1);">
+                <div style="font-size:12.5px;font-weight:800;">JSON Estructurado (Structured Output)</div>
+                <span class="badge badge-lime" style="font-size:10px;">IA → ERP</span>
+              </div>
+              <div class="card-body">
+                <pre class="json-viewer">${state.lastJson ? JSON.stringify(state.lastJson, null, 2) : '// Envía un mensaje o usa una prueba rápida\n// para ver el JSON estructurado en vivo.'}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitWaForm(e) {
+      e.preventDefault();
+      const input = document.getElementById('waInput');
+      const txt = input.value.trim();
+      if (!txt) return;
+      input.value = '';
+      processWaMessage(txt);
+    }
+
+    function processWaMessage(text) {
+      const now = new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+      state.chatMessages.push({ sender: 'user', time: now, text });
+      const lower = text.toLowerCase();
+
+      // Identificar proyecto
+      let prj = state.projects[0];
+      if (lower.includes('maxiflores') || lower.includes('horno')) prj = state.projects[1];
+      else if (lower.includes('satena') || lower.includes('sandblasting')) prj = state.projects[2];
+      else if (lower.includes('avianca') || lower.includes('cabina')) prj = state.projects[0];
+
+      // 1. Entrada de inventario (factura / ingresaron)
+      if (lower.includes('ingres') || lower.includes('factura') || lower.includes('entr')) {
+        let mat = state.rawMaterials[1]; // Pintura por defecto
+        if (lower.includes('lámina') || lower.includes('lamina')) mat = state.rawMaterials[0];
+        else if (lower.includes('motor')) mat = state.rawMaterials[2];
+        else if (lower.includes('perfil')) mat = state.rawMaterials[3];
+        else if (lower.includes('tornill')) mat = state.rawMaterials[4];
+
+        const qtyMatch = lower.match(/\d+/);
+        const qty = qtyMatch ? parseInt(qtyMatch[0], 10) : 10;
+        const facMatch = text.match(/#\d+/);
+        const factura = facMatch ? facMatch[0] : '#8821';
+
+        mat.stock += qty;
+        state.lastJson = {
+          tipo_movimiento: 'ENTRADA_MATERIA_PRIMA',
+          codigo_insumo: mat.code,
+          material: mat.name,
+          cantidad: qty,
+          unidad: mat.unit,
+          documento_soporte: `Factura ${factura}`,
+          nuevo_stock: mat.stock
+        };
+        state.activityFeed.unshift({
+          time: 'Justo ahora',
+          actor: 'Asistente IA WhatsApp',
+          tag: 'IA',
+          text: `Ingresó +${qty} ${mat.unit} de ${mat.name} (Factura ${factura}).`
+        });
+        state.chatMessages.push({
+          sender: 'bot',
+          time: now,
+          text: `¡Ingreso registrado! Sumé <strong>+${qty} ${mat.unit}</strong> de <strong>${mat.name}</strong> (Factura ${factura}). Stock actual: <strong>${mat.stock} ${mat.unit}</strong>.`
+        });
+        showToast(`ERP actualizado: +${qty} ${mat.unit} de ${mat.name}`);
+        renderApp();
+        return;
+      }
+
+      // 2. Herramientas
+      let tool = null;
+      if (lower.includes('pulidora') || lower.includes('dewalt')) tool = state.tools[0];
+      else if (lower.includes('soldadura') || lower.includes('mig')) tool = state.tools[1];
+      else if (lower.includes('taladro') || lower.includes('bosch')) tool = state.tools[2];
+      else if (lower.includes('compresor')) tool = state.tools[3];
+
+      if (tool) {
+        tool.status = 'Prestada';
+        tool.technician = 'Carlos Méndez';
+        tool.projectId = prj.id;
+        state.lastJson = {
+          tipo_movimiento: 'PRESTAMO_HERRAMIENTA',
+          codigo: tool.code,
+          herramienta: tool.name,
+          tecnico: tool.technician,
+          proyecto_id: prj.id,
+          cliente: prj.client
+        };
+        state.activityFeed.unshift({
+          time: 'Justo ahora',
+          actor: 'Asistente IA WhatsApp',
+          tag: 'IA',
+          text: `Asignó ${tool.name} a ${tool.technician} para ${prj.client}.`
+        });
+        state.chatMessages.push({
+          sender: 'bot',
+          time: now,
+          text: `Préstamo registrado: <strong>${tool.name}</strong> asignada a <strong>${tool.technician}</strong> para el proyecto <strong>${prj.name} (${prj.client})</strong>.`
+        });
+        showToast(`ERP actualizado: ${tool.name} prestada para ${prj.client}`);
+        renderApp();
+        return;
+      }
+
+      // 3. Salida de Materia Prima
+      let mat = null;
+      if (lower.includes('lámina') || lower.includes('lamina') || lower.includes('calibre')) mat = state.rawMaterials[0];
+      else if (lower.includes('pintura') || lower.includes('gal')) mat = state.rawMaterials[1];
+      else if (lower.includes('motor')) mat = state.rawMaterials[2];
+      else if (lower.includes('perfil')) mat = state.rawMaterials[3];
+      else if (lower.includes('tornill')) mat = state.rawMaterials[4];
+
+      if (mat) {
+        const qtyMatch = lower.match(/\d+/);
+        const qty = qtyMatch ? parseInt(qtyMatch[0], 10) : 1;
+        if (qty > mat.stock) {
+          state.chatMessages.push({
+            sender: 'bot',
+            time: now,
+            text: `Stock insuficiente de <strong>${mat.name}</strong> (disponible: ${mat.stock} ${mat.unit}).`
+          });
+          renderApp();
+          return;
+        }
+        mat.stock -= qty;
+        const subtotal = qty * mat.unitCost;
+        state.consumptions.unshift({
+          id: 'C-' + Date.now(),
+          projectId: prj.id,
+          materialId: mat.id,
+          qty,
+          unitCost: mat.unitCost,
+          date: new Date().toISOString().slice(0, 10)
+        });
+        state.lastJson = {
+          tipo_movimiento: 'SALIDA_MATERIA_PRIMA',
+          codigo_insumo: mat.code,
+          material: mat.name,
+          cantidad: qty,
+          unidad: mat.unit,
+          proyecto_id: prj.id,
+          cliente: prj.client,
+          costo_cargado_cop: subtotal,
+          nota_ensamble: prj.assemblyCode
+        };
+        state.activityFeed.unshift({
+          time: 'Justo ahora',
+          actor: 'Asistente IA WhatsApp',
+          tag: 'IA',
+          text: `Descontó ${qty} ${mat.unit} de ${mat.name} para ${prj.client} (+${formatCOP(subtotal)}).`
+        });
+        state.chatMessages.push({
+          sender: 'bot',
+          time: now,
+          text: `¡Listo! Desconté <strong>${qty} ${mat.unit}</strong> de <strong>${mat.name}</strong> (stock restante: ${mat.stock}). Cargué <strong>${formatCOP(subtotal)}</strong> a <strong>${prj.client}</strong> y actualicé la Nota de Ensamble <strong>${prj.assemblyCode}</strong>.`
+        });
+        showToast(`ERP actualizado: -${qty} ${mat.unit} cargados a ${prj.assemblyCode}`);
+        renderApp();
+        return;
+      }
+
+      state.chatMessages.push({
+        sender: 'bot',
+        time: now,
+        text: 'No pude identificar el ítem. Prueba con uno de los 3 botones de prueba rápida a la derecha.'
+      });
+      renderApp();
+    }
+
+    // Inicialización segura al cargar el DOM
+    document.addEventListener('DOMContentLoaded', () => {
+      renderApp();
+    });
+  </script>
+</body>
+</html>
