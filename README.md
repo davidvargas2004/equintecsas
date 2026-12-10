@@ -33,7 +33,15 @@ La base de datos queda disponible en `localhost:5432`. Para detener el contenedo
 docker compose down
 ```
 
-El script de inicialización se ejecuta automáticamente solo cuando PostgreSQL crea el volumen por primera vez. Si el volumen ya existía, aplica los cambios con `psql -h localhost -U <usuario> -d <base> -f data/schema.sql`. Para eliminar también los datos persistidos y volver a inicializar desde cero, ejecuta `docker compose down -v`. Esta configuración levanta la base de datos; la aplicación actual todavía no tiene un backend conectado a ella.
+El script de inicialización se ejecuta automáticamente solo cuando PostgreSQL crea el volumen por primera vez. Si el volumen ya existía, aplica los cambios con `psql -h localhost -U <usuario> -d <base> -f data/schema.sql`. Para eliminar también los datos persistidos y volver a inicializar desde cero, ejecuta `docker compose down -v`.
+
+El backend de Next.js se conecta a PostgreSQL mediante las variables `POSTGRES_*` y expone `GET /api/health`, `/api/projects`, `/api/inventory` y `/api/activities`. Consulta [`src/backend/README.md`](./src/backend/README.md) para ver los módulos y endpoints. La interfaz todavía usa datos demostrativos locales.
+
+## Modelo de datos
+
+Consulta [`data/SCHEMA.md`](./data/SCHEMA.md) para mantener y revisar la documentación del
+modelo PostgreSQL: tablas, relaciones, restricciones, índices y disparadores. El origen SQL
+se encuentra en [`data/schema.sql`](./data/schema.sql).
 
 ## Recursos visuales
 
