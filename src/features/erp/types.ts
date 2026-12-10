@@ -13,8 +13,9 @@ export type Project = {
   id: string;
   name: string;
   client: string;
+  status?: "planned" | "in_progress" | "completed" | "cancelled";
   stageIndex: number;
-  daysToDelivery: number;
+  daysToDelivery: number | null;
   contractValue: number;
   advancePaid: number;
   expectedAdvancePct: number;
@@ -27,6 +28,7 @@ export type Material = {
   id: string;
   code: string;
   name: string;
+  itemType: "material" | "tool";
   unit: string;
   stock: number;
   minStock: number;

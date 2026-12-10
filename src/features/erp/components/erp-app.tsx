@@ -1,8 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
-  Bell,
   Boxes,
   BriefcaseBusiness,
   ChartNoAxesCombined,
@@ -16,8 +15,12 @@ import {
   Workflow,
   X,
 } from "lucide-react";
-import { activities, materials, navGroups, projects, stages } from "../data/demo-data";
-import type { ModuleId, UserRole } from "../types";
+import { navGroups, stages } from "../data/demo-data";
+import { ApiActivity, ApiClient, ApiInventoryItem, ApiProject, AuthSession, apiRequest } from "../lib/api-client";
+import { InventoryMovementDialog, InventoryMovementInput } from "./inventory-movement-dialog";
+import { LoginDialog } from "./login-dialog";
+import { NewProjectInput, ProjectDialog } from "./project-dialog";
+import type { Activity, Material, ModuleId, Project, UserRole } from "../types";
 import { DashboardView } from "./views/dashboard-view";
 import { ModuleView } from "./views/module-view";
 
@@ -71,11 +74,113 @@ const roleOptions: { value: UserRole; label: string }[] = [
   })),
 ];
 
+type ConnectionStatus = "connecting" | "connected" | "degraded";
+
+function mapProject(project: ApiProject): Project {
+  const deliveryDate = project.deliveryDate ? new Date(`${project.deliveryDate}T00:00:00`) : null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const daysToDelivery = deliveryDate
+    ? Math.max(0, Math.ceil((deliveryDate.getTime() - today.getTime()) / 86_400_000))
+    : null;
+  return {
+    id: project.id,
+    name: project.name,
+    client: project.clientName,
+    status: project.status,
+    stageIndex: project.stageIndex,
+    daysToDelivery,
+    contractValue: project.contractValue,
+    advancePaid: project.advancePaid,
+    expectedAdvancePct: project.expectedAdvancePct,
+    budget: project.budget,
+    laborCost: project.laborCost,
+    assemblyCode: project.assemblyCode,
+  };
+}
+
+function mapInventoryItem(item: ApiInventoryItem): Material {
+  return {
+    id: item.id,
+    code: item.code,
+    name: item.name,
+    itemType: item.itemType,
+    unit: item.unit,
+    stock: item.stock,
+    minStock: item.minStock,
+    unitCost: item.unitCost,
+  };
+}
+
+function mapActivity(activity: ApiActivity): Activity {
+  const elapsedMinutes = Math.max(0, Math.floor((Date.now() - new Date(activity.createdAt).getTime()) / 60_000));
+  const time =
+    elapsedMinutes < 1
+      ? "Ahora"
+      : elapsedMinutes < 60
+        ? `Hace ${elapsedMinutes} min`
+        : elapsedMinutes < 1_440
+          ? `Hace ${Math.floor(elapsedMinutes / 60)} h`
+          : `Hace ${Math.floor(elapsedMinutes / 1_440)} días`;
+  return { actor: activity.actor, tag: activity.tag, text: activity.description, time };
+}
+
 export function ErpApp() {
   const [activeModule, setActiveModule] = useState<ModuleId>("dashboard");
   const [role, setRole] = useState<UserRole>("admin");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [materials, setMaterials] = useState<Material[]>([]);
+  const [activities, setActivities] = useState<Activity[]>([]);
+  const [clients, setClients] = useState<ApiClient[]>([]);
+  const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>("connecting");
+  const [connectionError, setConnectionError] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [session, setSession] = useState<AuthSession | null>(null);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [projectDialogOpen, setProjectDialogOpen] = useState(false);
+  const [createAfterLogin, setCreateAfterLogin] = useState(false);
+  const [inventoryDialogOpen, setInventoryDialogOpen] = useState(false);
+  const [inventoryAfterLogin, setInventoryAfterLogin] = useState(false);
+  const [pendingStageProject, setPendingStageProject] = useState<Project | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setConnectionStatus("connecting");
+
+    async function loadBackendData() {
+      const results = await Promise.allSettled([
+        apiRequest<{ status: string }>("/api/health"),
+        apiRequest<ApiProject[]>("/api/projects"),
+        apiRequest<ApiInventoryItem[]>("/api/inventory"),
+        apiRequest<ApiActivity[]>("/api/activities"),
+        apiRequest<ApiClient[]>("/api/clients"),
+      ] as const);
+
+      if (!active) return;
+
+      const [, projectsResult, inventoryResult, activitiesResult, clientsResult] = results;
+      if (projectsResult.status === "fulfilled") setProjects(projectsResult.value.map(mapProject));
+      if (inventoryResult.status === "fulfilled") setMaterials(inventoryResult.value.map(mapInventoryItem));
+      if (activitiesResult.status === "fulfilled") setActivities(activitiesResult.value.map(mapActivity));
+      if (clientsResult.status === "fulfilled") setClients(clientsResult.value);
+
+      const failures = results.flatMap((result, index) =>
+        result.status === "rejected"
+          ? [`${["salud del backend", "proyectos", "inventario", "actividad", "clientes"][index]}: ${result.reason instanceof Error ? result.reason.message : "Error de conexión"}`]
+          : [],
+      );
+      setConnectionStatus(failures.length ? "degraded" : "connected");
+      setConnectionError(failures.join(" · "));
+    }
+
+    void loadBackendData();
+    return () => {
+      active = false;
+    };
+  }, [refreshKey]);
 
   const availableGroups = useMemo(() => {
     if (role.startsWith("stage_")) {
@@ -96,6 +201,100 @@ export function ErpApp() {
     `${project.name} ${project.client} ${project.id}`.toLowerCase().includes(query.toLowerCase()),
   );
   const page = moduleLabels[activeModule];
+
+  function openProjectCreation() {
+    if (!session) {
+      setCreateAfterLogin(true);
+      setLoginOpen(true);
+      return;
+    }
+    setProjectDialogOpen(true);
+  }
+
+  function handleLogin(authSession: AuthSession) {
+    setSession(authSession);
+    setLoginOpen(false);
+    if (createAfterLogin) {
+      setProjectDialogOpen(true);
+      setCreateAfterLogin(false);
+    }
+    if (inventoryAfterLogin) {
+      setInventoryDialogOpen(true);
+      setInventoryAfterLogin(false);
+    }
+    if (pendingStageProject) {
+      void changeProjectStage(pendingStageProject, authSession.accessToken).catch((error: unknown) =>
+        setActionError(error instanceof Error ? error.message : "No se pudo actualizar la etapa."),
+      );
+      setPendingStageProject(null);
+    }
+  }
+
+  async function handleLogout() {
+    if (session) {
+      await apiRequest<{ loggedOut: boolean }>("/api/auth/logout", {
+        method: "POST",
+        body: JSON.stringify({ refreshToken: session.refreshToken }),
+      });
+    }
+    setSession(null);
+    setActionError("");
+  }
+
+  async function createProject(input: NewProjectInput) {
+    if (!session) throw new Error("Inicia sesión antes de crear un proyecto.");
+    await apiRequest<ApiProject>("/api/projects", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${session.accessToken}` },
+      body: JSON.stringify({ ...input, stageIndex: 0 }),
+    });
+    setProjectDialogOpen(false);
+    setActionError("");
+    setRefreshKey((current) => current + 1);
+  }
+
+  async function createInventoryMovement(input: InventoryMovementInput) {
+    if (!session) throw new Error("Inicia sesión antes de registrar un movimiento.");
+    await apiRequest("/api/inventory/movements", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${session.accessToken}` },
+      body: JSON.stringify({ ...input, actor: session.user.email }),
+    });
+    setInventoryDialogOpen(false);
+    setActionError("");
+    setRefreshKey((current) => current + 1);
+  }
+
+  async function changeProjectStage(project: Project, accessToken: string) {
+    if (project.stageIndex >= stages.length - 1) return;
+    await apiRequest(`/api/projects/${encodeURIComponent(project.id)}/change-stage`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${accessToken}` },
+      body: JSON.stringify({ stageIndex: project.stageIndex + 1, notes: "Etapa completada desde el portal de producción" }),
+    });
+    setActionError("");
+    setRefreshKey((current) => current + 1);
+  }
+
+  function registerInventoryMovement() {
+    if (!session) {
+      setInventoryAfterLogin(true);
+      setLoginOpen(true);
+      return;
+    }
+    setInventoryDialogOpen(true);
+  }
+
+  function advanceProject(project: Project) {
+    if (!session) {
+      setPendingStageProject(project);
+      setLoginOpen(true);
+      return;
+    }
+    void changeProjectStage(project, session.accessToken).catch((error: unknown) =>
+      setActionError(error instanceof Error ? error.message : "No se pudo actualizar la etapa."),
+    );
+  }
 
   function navigate(module: ModuleId) {
     const permitted =
@@ -174,9 +373,8 @@ export function ErpApp() {
             <button onClick={() => navigate("assistant")}>Explorar asistente <span>→</span></button>
           </div>
           <div className="profile-row">
-            <div className="profile-avatar">DV</div>
-            <div className="profile-copy"><strong>David Vargas</strong><span>Administrador</span></div>
-            <button className="icon-button profile-menu" aria-label="Opciones de perfil"><ChevronDown size={16} /></button>
+            <div className="profile-avatar">{session ? session.user.name.slice(0, 2).toUpperCase() : "EQ"}</div>
+            <div className="profile-copy"><strong>{session?.user.name ?? "Equintec"}</strong><span>{session?.user.email ?? "Sesión no iniciada"}</span></div>
           </div>
         </div>
       </aside>
@@ -200,11 +398,13 @@ export function ErpApp() {
               />
               <kbd><Command size={11} /> K</kbd>
             </label>
-            <button className="icon-button notification-button" aria-label="Notificaciones">
-              <Bell size={18} />
-              <span />
-            </button>
             <div className="topbar-divider" />
+            <button
+              className="button button-secondary auth-button"
+              onClick={() => session ? void handleLogout().catch((error: unknown) => setActionError(error instanceof Error ? error.message : "No se pudo cerrar sesión.")) : setLoginOpen(true)}
+            >
+              {session ? "Cerrar sesión" : "Iniciar sesión"}
+            </button>
             <label className="role-picker">
               <span>Vista</span>
               <select value={role} onChange={(event) => handleRoleChange(event.target.value as UserRole)} aria-label="Seleccionar rol">
@@ -222,12 +422,29 @@ export function ErpApp() {
               <p className="page-subtitle">{page.subtitle}</p>
             </div>
             {activeModule !== "assistant" && (
-              <button className="button button-primary" onClick={() => navigate(activeModule === "dashboard" ? "projects" : activeModule)}>
+              (activeModule === "dashboard" || activeModule === "projects") && <button className="button button-primary" onClick={() => {
+                if (activeModule === "dashboard") navigate("projects");
+                openProjectCreation();
+              }}>
                 <span className="button-plus">＋</span>
-                {activeModule === "dashboard" ? "Nuevo proyecto" : "Nueva actividad"}
+                Nuevo proyecto
               </button>
             )}
           </div>
+
+          <div className={`backend-banner backend-${connectionStatus}`} role="status">
+            <span className="status-dot" />
+            <span>
+              {connectionStatus === "connected"
+                ? "Backend y PostgreSQL conectados; proyectos, inventario y actividad cargados desde la API."
+                : connectionStatus === "connecting"
+                  ? "Conectando con el backend y PostgreSQL..."
+                  : "Conexión parcial: revisa la API y la configuración de PostgreSQL."}
+            </span>
+            {connectionError && <small>{connectionError}</small>}
+            {connectionStatus === "degraded" && <button type="button" onClick={() => setRefreshKey((current) => current + 1)}>Reintentar</button>}
+          </div>
+          {actionError && <p className="action-error" role="alert">{actionError}</p>}
 
           {activeModule === "dashboard" ? (
             <DashboardView
@@ -241,16 +458,20 @@ export function ErpApp() {
               module={activeModule}
               projects={filteredProjects}
               materials={materials}
-              onNavigate={navigate}
               stageIndex={role.startsWith("stage_") ? Number(role.split("_")[1]) : undefined}
+              onAdvanceProject={advanceProject}
+              onRegisterInventoryMovement={registerInventoryMovement}
             />
           )}
           <footer className="page-footer">
             <span>© 2026 Equintec S.A.S. · Bogotá, Colombia</span>
-            <span><span className="status-dot" /> Todos los sistemas operativos</span>
+            <span className={`connection-label backend-${connectionStatus}`}><span className="status-dot" />{connectionStatus === "connected" ? "Backend conectado" : connectionStatus === "connecting" ? "Conectando..." : "Backend sin conexión"}</span>
           </footer>
         </main>
       </div>
+      {loginOpen && <LoginDialog onClose={() => { setLoginOpen(false); setCreateAfterLogin(false); setInventoryAfterLogin(false); setPendingStageProject(null); }} onLogin={handleLogin} />}
+      {projectDialogOpen && <ProjectDialog clients={clients} onClose={() => setProjectDialogOpen(false)} onCreate={createProject} />}
+      {inventoryDialogOpen && <InventoryMovementDialog inventory={materials} projects={projects} onClose={() => setInventoryDialogOpen(false)} onCreate={createInventoryMovement} />}
     </div>
   );
 }

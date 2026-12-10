@@ -25,7 +25,8 @@ export function DashboardView({ projects, materials, activities, onNavigate }: P
   const lowStock = materials.filter((material) => material.stock <= material.minStock);
   const activeBudget = projects.reduce((total, project) => total + project.budget, 0);
   const spendToDate = projects.reduce((total, project) => total + project.laborCost, 0);
-  const urgentProjects = projects.filter((project) => project.daysToDelivery < 12);
+  const activeProjects = projects.filter((project) => project.status !== "completed" && project.status !== "cancelled");
+  const urgentProjects = projects.filter((project) => project.daysToDelivery !== null && project.daysToDelivery < 12);
 
   return (
     <div className="dashboard-stack">
@@ -74,9 +75,9 @@ export function DashboardView({ projects, materials, activities, onNavigate }: P
       <section className="metric-grid" aria-label="Indicadores clave">
         <MetricCard
           label="Proyectos activos"
-          value={String(projects.length).padStart(2, "0")}
-          note="En fabricación"
-          delta="+2 este mes"
+          value={String(activeProjects.length).padStart(2, "0")}
+          note="En curso"
+          delta="Desde backend"
           direction="up"
           icon={<BriefcaseBusiness size={18} />}
           color="lime"
@@ -85,7 +86,7 @@ export function DashboardView({ projects, materials, activities, onNavigate }: P
           label="Presupuesto total"
           value={formatCOP(activeBudget)}
           note="Presupuesto asignado"
-          delta="En seguimiento"
+          delta="Total registrado"
           direction="up"
           icon={<DollarSign size={18} />}
           color="blue"
@@ -94,7 +95,7 @@ export function DashboardView({ projects, materials, activities, onNavigate }: P
           label="Costo ejecutado"
           value={formatCOP(spendToDate)}
           note={`${getProgress(spendToDate, activeBudget)}% del presupuesto`}
-          delta="Saludable"
+          delta="Acumulado"
           direction="up"
           icon={<ChartIcon />}
           color="purple"
@@ -119,7 +120,7 @@ export function DashboardView({ projects, materials, activities, onNavigate }: P
           <div className="project-list">
             {projects.slice(0, 3).map((project) => {
               const progress = Math.round(((project.stageIndex + 1) / stages.length) * 100);
-              const advancePct = Math.round((project.advancePaid / project.contractValue) * 100);
+              const advancePct = project.contractValue > 0 ? Math.round((project.advancePaid / project.contractValue) * 100) : 0;
               return (
                 <article className="project-row" key={project.id}>
                   <div className={`project-symbol symbol-${project.stageIndex % 3}`}>
@@ -128,8 +129,8 @@ export function DashboardView({ projects, materials, activities, onNavigate }: P
                   <div className="project-main">
                     <div className="project-title-line">
                       <div><strong>{project.name}</strong><span>{project.client} <i>·</i> {project.id}</span></div>
-                      <span className={`delivery-pill ${project.daysToDelivery < 12 ? "delivery-soon" : ""}`}>
-                        <Clock3 size={12} /> {project.daysToDelivery} días
+                      <span className={`delivery-pill ${project.daysToDelivery !== null && project.daysToDelivery < 12 ? "delivery-soon" : ""}`}>
+                        <Clock3 size={12} /> {project.daysToDelivery === null ? "Sin fecha" : `${project.daysToDelivery} días`}
                       </span>
                     </div>
                     <div className="project-progress-meta">
@@ -167,7 +168,7 @@ export function DashboardView({ projects, materials, activities, onNavigate }: P
             ))}
             {!urgentProjects.length && !lowStock.length && <p className="empty-note">No hay alertas pendientes.</p>}
           </div>
-          <button className="alerts-footer" onClick={() => onNavigate("accounting")}>Ver centro de alertas <ArrowRight size={14} /></button>
+          <button className="alerts-footer" onClick={() => onNavigate("inventory")}>Ver inventario y alertas <ArrowRight size={14} /></button>
         </div>
       </section>
 
@@ -175,7 +176,6 @@ export function DashboardView({ projects, materials, activities, onNavigate }: P
         <div className="panel activity-panel">
           <div className="panel-heading">
             <div><h3>Actividad reciente</h3><p>Últimos movimientos del equipo</p></div>
-            <button className="icon-button subtle-icon" aria-label="Más opciones">···</button>
           </div>
           <div className="activity-list">
             {activities.map((activity, index) => (
@@ -184,25 +184,19 @@ export function DashboardView({ projects, materials, activities, onNavigate }: P
                 <div className="activity-copy"><div><strong>{activity.actor}</strong><span className="activity-tag">{activity.tag}</span></div><p>{activity.text}</p><time>{activity.time}</time></div>
               </div>
             ))}
+            {!activities.length && <p className="empty-note">No hay actividad registrada en el backend.</p>}
           </div>
-          <button className="activity-link" onClick={() => onNavigate("projects")}>Ver registro de actividad <ArrowRight size={14} /></button>
         </div>
         <div className="panel snapshot-panel">
           <div className="panel-heading">
             <div><h3>Resumen financiero</h3><p>Presupuesto vs. ejecución</p></div>
-            <span className="period-chip">Este mes <ChevronIcon /></span>
+            <span className="period-chip">Acumulado</span>
           </div>
           <div className="finance-total"><strong>{formatCOP(activeBudget)}</strong><span>Presupuesto total</span></div>
-          <div className="finance-chart" aria-label="Gráfico de presupuesto y ejecución">
-            {[42, 63, 54, 76, 62, 88, 68, 78, 60, 92, 73, 82].map((height, index) => (
-              <div className="chart-column" key={index}>
-                <span className="chart-bar-muted" style={{ height: `${height}%` }} />
-                <span className="chart-bar-bright" style={{ height: `${Math.max(height - 25, 16)}%` }} />
-              </div>
-            ))}
+          <div className="finance-comparison">
+            <div><span>Presupuesto asignado</span><strong>{formatCOP(activeBudget)}</strong><i><b style={{ width: "100%" }} /></i></div>
+            <div><span>Costo ejecutado · {getProgress(spendToDate, activeBudget)}%</span><strong>{formatCOP(spendToDate)}</strong><i><b style={{ width: `${getProgress(spendToDate, activeBudget)}%` }} /></i></div>
           </div>
-          <div className="chart-legend"><span><i className="legend-budget" /> Presupuestado</span><span><i className="legend-spent" /> Ejecutado</span></div>
-          <div className="finance-foot"><span>Ejecutado al corte</span><strong>{formatCOP(spendToDate)}</strong></div>
         </div>
       </section>
 
@@ -235,8 +229,4 @@ function MetricCard({
 
 function ChartIcon() {
   return <span className="chart-icon-glyph">↗</span>;
-}
-
-function ChevronIcon() {
-  return <span className="chevron-down-small">⌄</span>;
 }

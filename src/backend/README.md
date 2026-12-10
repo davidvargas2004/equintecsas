@@ -24,4 +24,6 @@ La conexión usa el pool de `pg` y las variables `POSTGRES_HOST`, `POSTGRES_PORT
 - `POST /api/projects/:id/change-stage`: transición y historial de etapa.
 - `POST /api/inventory/movements`: movimiento transaccional de inventario.
 
-Los endpoints devuelven JSON. Los datos demostrativos de la interfaz siguen sin cambios; estos endpoints ya permiten a la interfaz u otros consumidores solicitar datos persistidos.
+Los endpoints devuelven JSON. La interfaz consume al cargar `/api/health`, `/api/projects`, `/api/inventory`, `/api/activities` y `/api/clients`. Las acciones de creación de proyectos, cambio de etapa y movimientos de inventario envían Bearer tokens obtenidos de `/api/auth/login`; los permisos se verifican en el backend. La interfaz muestra errores de conexión en vez de sustituir silenciosamente los datos por demos.
+
+Las pantallas de ensamble, contabilidad detallada y asistente todavía son demostrativas: no cuentan con endpoints de lectura/escritura para respaldar esas operaciones.

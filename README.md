@@ -35,7 +35,11 @@ docker compose down
 
 El script de inicialización se ejecuta automáticamente solo cuando PostgreSQL crea el volumen por primera vez. Si el volumen ya existía, aplica los cambios con `psql -h localhost -U <usuario> -d <base> -f data/schema.sql`. Para eliminar también los datos persistidos y volver a inicializar desde cero, ejecuta `docker compose down -v`.
 
-El backend de Next.js se conecta a PostgreSQL mediante las variables `POSTGRES_*` y expone `GET /api/health`, `/api/projects`, `/api/inventory` y `/api/activities`. Consulta [`src/backend/README.md`](./src/backend/README.md) para ver los módulos y endpoints. La interfaz todavía usa datos demostrativos locales.
+El backend de Next.js se conecta a PostgreSQL mediante las variables `POSTGRES_*` y expone `GET /api/health`, `/api/projects`, `/api/inventory` y `/api/activities`. Consulta [`src/backend/README.md`](./src/backend/README.md) para ver los módulos y endpoints.
+
+Al abrir la aplicación, el dashboard consulta salud, proyectos, inventario, actividad reciente y clientes a la API. Crear proyectos, registrar movimientos de inventario y avanzar etapas requieren iniciar sesión; el backend valida los permisos. La sesión se conserva en memoria mientras la página está abierta. Ensamble, contabilidad detallada y el asistente siguen siendo vistas demostrativas y no deben usarse como registros operativos.
+
+Para habilitar el backend local, configura en `.env` las variables de [`.env.example`](./.env.example), inicia PostgreSQL con Docker Compose, ejecuta `npm run migrate` y crea el administrador inicial con `npm run bootstrap-admin`. La configuración de JWT requiere secretos locales propios; no uses los valores de ejemplo en despliegues.
 
 ## Modelo de datos
 
@@ -61,6 +65,5 @@ npm run build      # compilación de producción
 
 - `src/app`: rutas, layout raíz, metadatos y estilos globales.
 - `src/features/erp`: interfaz y lógica de presentación del ERP, organizada en componentes, datos de demostración, utilidades y tipos.
-- `src/backend`: capas reservadas para API, casos de uso, repositorios y dominio. El backend aún no está implementado.
-
-El frontend funciona con datos de demostración locales. La selección de rol y la navegación entre módulos están disponibles; las acciones de persistencia, autenticación e integraciones se conectarán en una fase posterior.
+- `src/backend`: controladores API, servicios de aplicación, repositorios PostgreSQL y entidades.
+- `data`: esquema SQL y migraciones de base de datos.
